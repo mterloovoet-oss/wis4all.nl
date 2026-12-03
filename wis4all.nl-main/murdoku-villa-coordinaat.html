@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murdoku: Moord in Villa Coördinaat – HAVO/VWO 1 en VWO 1</title>
+<style>
+:root{
+  --ink:#1f2433; --navy:#232b45; --navy2:#2f3a5c; --paper:#fbf7ee; --gold:#e0a526; --red:#c8423a; --green:#2e8b57;
+  --muted:#6b7085; --line:#d9d3c3;
+  --rB:#ead9bf; --rK:#f7e9a6; --rW:#cfe3f4; --rS:#d3ecd0; --rH:#e5daf0; --rE:#f5d4cb; --rT:#b9dda9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+button{font-family:inherit;cursor:pointer}
+header{height:56px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px}
+header .logo{font-weight:800;font-size:20px;letter-spacing:.5px;white-space:nowrap}
+header .logo span{color:var(--gold)}
+header nav{display:flex;gap:4px;margin-left:auto;flex-wrap:nowrap}
+header nav button{background:transparent;border:0;color:#cfd5ea;padding:8px 12px;border-radius:8px;font-size:15px;font-weight:600}
+header nav button.active{background:var(--gold);color:var(--navy)}
+header nav button:hover:not(.active){background:var(--navy2);color:#fff}
+header a.home{color:#cfd5ea;font-size:13px;text-decoration:none;border:1px solid #4a5478;padding:5px 9px;border-radius:7px;white-space:nowrap}
+header a.home:hover{color:#fff;border-color:#fff}
+main{height:calc(100vh - 56px);position:relative}
+section.screen{display:none;height:100%;padding:18px 26px;overflow:hidden}
+section.screen.active{display:flex}
+h1,h2,h3{margin:0 0 8px}
+#s-start .story p,#s-rules .col p{margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.btn{background:var(--navy);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-size:16px;font-weight:700}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn:disabled{opacity:.45;cursor:default}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#eef0f7;color:var(--navy2)}
+.small{font-size:13px;color:var(--muted)}
+
+/* START */
+#s-start{gap:26px;align-items:stretch}
+#s-start .story{flex:1.25;display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.5}
+#s-start .story h1{font-size:34px}
+#s-start .story h1 span{color:var(--red)}
+#s-start .side{flex:1;display:flex;flex-direction:column;gap:12px}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cast div{display:flex;align-items:center;gap:8px;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.tok{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#13235b;font-weight:900;font-size:17px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.goal{background:#fff6dc;border:2px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:16px}
+
+/* RULES */
+#s-rules{gap:24px}
+#s-rules .col{flex:1;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.45}
+#s-rules ol{margin:0;padding-left:22px}
+#s-rules li{margin-bottom:7px}
+.mini{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);border:3px solid var(--ink);width:max-content}
+.mini div{border:1px solid #bbb;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative}
+.mini .a{background:var(--rW)} .mini .b{background:var(--rK)}
+
+/* THINK */
+.reveal{display:none;margin-top:8px;background:#eef7ee;border-left:4px solid var(--green);padding:8px 10px;border-radius:6px;font-size:15px}
+.reveal.show{display:block}
+
+/* GAME */
+#s-game{gap:20px;padding:12px 20px}
+.boardwrap{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.board-outer{display:grid;grid-template-columns:34px auto;grid-template-rows:auto 26px}
+.ylab{display:grid;grid-template-rows:repeat(6,var(--cs));font-weight:800;color:var(--navy2);font-size:15px}
+.ylab div,.xlab div{display:flex;align-items:center;justify-content:center}
+.xlab{grid-column:2;display:grid;grid-template-columns:repeat(6,var(--cs));font-weight:800;color:var(--navy2);font-size:15px}
+.axisname{font-style:italic;color:var(--red);font-weight:800}
+#board{--cs:min(9.6vh,7.4vw);display:grid;grid-template-columns:repeat(6,var(--cs));grid-template-rows:repeat(6,var(--cs));border:4px solid var(--ink);background:var(--ink);gap:0}
+.boardwrap{--cs:min(9.6vh,7.4vw)}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(0,0,0,.18);user-select:none;cursor:pointer}
+.cell.bt{border-top:3px solid var(--ink)} .cell.bb{border-bottom:3px solid var(--ink)}
+.cell.bl{border-left:3px solid var(--ink)} .cell.br{border-right:3px solid var(--ink)}
+.cell:has(.rl){z-index:2}
+.cell .rl{position:absolute;top:2px;left:4px;white-space:nowrap;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:rgba(0,0,0,.5);pointer-events:none}
+.cell .co{position:absolute;bottom:2px;right:4px;font-size:10px;color:rgba(0,0,0,.4);pointer-events:none}
+.cell.obj{cursor:not-allowed}
+.cell .pn{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);padding:0 4px;border-radius:5px;background:rgba(255,255,255,.85);text-align:center;font-size:clamp(10px,1.4vh,13px);font-weight:800;color:#13235b;white-space:nowrap;pointer-events:none}
+.cell .tok{margin-bottom:12%}
+.cell .ob{font-size:calc(var(--cs)*.42);line-height:1;filter:saturate(.9)}
+.cell .ot{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:9px;color:rgba(0,0,0,.55);pointer-events:none}
+.cell .x{font-size:calc(var(--cs)*.5);color:#a33;font-weight:800;opacity:.7}
+.cell .tok{width:calc(var(--cs)*.66);height:calc(var(--cs)*.66);font-size:calc(var(--cs)*.32)}
+.cell.conflict{box-shadow:inset 0 0 0 4px var(--red)}
+.cell.hint{box-shadow:inset 0 0 0 4px var(--gold)}
+.cell.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.palette{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(var(--cs)*6 + 40px)}
+.palette button{font-size:12.5px!important;color:#13235b}
+.palette button{border:2px solid transparent;background:#fff;border-radius:10px;padding:4px 7px;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+.palette button .tok{width:26px;height:26px;font-size:13px}
+.palette button.sel{border-color:var(--gold);background:#fff6dc}
+.palette .xb{font-size:18px;color:#a33;width:26px;text-align:center}
+.side2{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.vaults{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vault{border:2px solid var(--navy);background:#fff;border-radius:12px;padding:7px 8px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:68px}
+.vault b{font-size:15px}
+.vault .ic{font-size:20px}
+.vault.open{background:#eaf6ec;border-color:var(--green)}
+.vault .par{font-size:11px;color:var(--muted)}
+.clues{flex:1;overflow:auto;min-height:0}
+.clues ol{margin:6px 0 0;padding-left:22px;font-size:clamp(15px,1.95vh,21px);line-height:1.45}
+.clues li{margin-bottom:5px}
+.clues li.locked{color:#aaa;font-style:italic}
+.clues li .src{font-size:12px;color:var(--green);font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#msg{font-size:15px;font-weight:600}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(20,24,40,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.modal .box{background:var(--paper);width:min(820px,94vw);max-height:92vh;overflow:auto;border-radius:18px;padding:22px 26px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal .close{position:absolute;top:10px;right:14px;background:none;border:0;font-size:28px;color:var(--muted)}
+.task{font-size:18px;line-height:1.55}
+.task table{border-collapse:collapse;margin:6px 0;font-size:16px}
+.task td{border:1px solid #999;padding:3px 9px;text-align:center;background:#fff}
+.task td:first-child{text-align:left;font-weight:600}
+.f{font-weight:800;font-family:"Cambria Math",Cambria,Georgia,serif}
+.ansrow{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:18px}
+.ansrow input{font-size:20px;width:120px;padding:6px 10px;border:2px solid var(--navy);border-radius:8px;text-align:center}
+.fb{margin-top:10px;font-size:16px;min-height:24px}
+.fb.ok{color:var(--green);font-weight:700} .fb.no{color:var(--red);font-weight:600}
+.hintbox{margin-top:8px;background:#fff6dc;border-left:4px solid var(--gold);padding:8px 12px;border-radius:6px;font-size:15.5px;display:none}
+.schrift{margin-top:8px;font-size:14px;color:var(--navy2);background:#eef0f7;padding:6px 10px;border-radius:6px}
+.unlocked{margin-top:12px;background:#eaf6ec;border:2px solid var(--green);padding:10px 14px;border-radius:10px;font-size:17px;display:none}
+
+/* END */
+.confetti{font-size:46px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🔍 MUR<span>DOKU</span> · Villa Coördinaat</div>
+  <nav>
+    <button data-go="start" class="active">1 · Start</button>
+    <button data-go="rules">2 · Spelregels</button>
+        <button data-go="game">3 · Onderzoek</button>
+  </nav>
+  <a class="home" href="https://www.wis4all.nl" target="_top">⌂ wis4all</a>
+</header>
+<main>
+
+<!-- 1 START -->
+<section class="screen active" id="s-start">
+  <div class="story">
+    <span class="tag">HAVO/VWO 1 en VWO 1 · Grafieken en formules · 45 min</span>
+    <h1>Moord in Villa <span>Coördinaat</span></h1>
+    <p>Gisteravond gaf <b>Professor Pi</b> een diner in zijn villa. Om middernacht werd hij dood aangetroffen. Niemand heeft de villa verlaten: <b>de dader is een van de vijf gasten of personeelsleden</b>.</p>
+    <p>De politie heeft van iedereen een verklaring opgenomen. Maar de professor was wiskundige… en hij heeft alle dossiers <b>op slot gezet met een rekenopgave</b>. Alleen wie goed rekent, krijgt de aanwijzing.</p>
+    <div class="goal">🎯 <b>Jullie opdracht:</b> kraak de 8 kluizen, zet iedereen op de juiste plek op de plattegrond en ontmasker de dader.</div>
+    <p class="small">Kies zelf: je werkt alleen of met een groepje van maximaal 3 personen. Iedere berekening schrijf je op in je schrift; de rechercheur wil bewijs zien!</p>
+    <div><button class="btn gold" data-go="rules">Naar de spelregels →</button></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h3>De verdachten</h3>
+      <div class="cast" id="cast"></div>
+    </div>
+    <div class="card">
+      <h3>Wat oefen je?</h3>
+      <div style="font-size:15px;line-height:1.6">
+        📍 Assenstelsels – coördinaten aflezen en verschuiven<br>
+        📈 Grafieken en tabellen – toename aflezen<br>
+        📝 Woordformules – invullen<br>
+        🔤 Formules met letters – rekenen met negatieve getallen<br>
+        🧠 Logisch redeneren – de murdoku zelf
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 RULES -->
+<section class="screen" id="s-rules">
+  <div class="col">
+    <h2>Wat is een murdoku?</h2>
+    <p>Een <b>murdoku</b> is een mix van een <i>sudoku</i> en een <i>moordmysterie</i>. Je krijgt de plattegrond van een huis, verdeeld in hokjes en kamers. Op die plattegrond zet je alle personen neer met behulp van aanwijzingen.</p>
+    <h3>De spelregels</h3>
+    <ol>
+      <li><b>In elke rij staat precies één persoon</b>, en <b>in elke kolom staat ook precies één persoon</b> (net als bij een sudoku). Er zijn 6 rijen, 6 kolommen en 6 personen, het slachtoffer telt mee.</li>
+      <li><b>Op een hokje met een voorwerp</b> (🎹 📚 🪴 …) kan niemand staan.</li>
+      <li><b>"Naast"</b> betekent: direct links, rechts, boven of onder, <b>in dezelfde kamer</b>. Schuin telt niet!</li>
+      <li>Elk hokje heeft <b>coördinaten (x, y)</b>. De plattegrond ligt in een assenstelsel: x loopt van −3 tot en met 2, y van −2 tot en met 3.</li>
+      <li><b>De dader</b> is de enige verdachte die <b>alleen met het slachtoffer in dezelfde kamer</b> is.</li>
+    </ol>
+    <h3>Zo werk je</h3>
+    <p>Kies een kluis → reken de opgave uit in je schrift → vul je antwoord in → krijg een aanwijzing. Zet daarna personen op de plattegrond en streep hokjes weg met ✗ waar iemand <i>niet</i> kan staan.</p>
+  </div>
+  <div class="col" style="align-items:center">
+    <h3>Mini-voorbeeld (3 × 3)</h3>
+    <div class="mini" id="mini">
+      <div class="a">🪴</div><div class="a"></div><div class="b"></div>
+      <div class="a"></div><div class="b"></div><div class="b"></div>
+      <div class="a"></div><div class="a"></div><div class="b">🍳</div>
+    </div>
+    <div class="small">Blauw = woonkamer, geel = keuken.</div>
+    <div class="card" style="font-size:15px;width:100%;max-width:470px">
+      <b>Aanwijzingen</b><br>
+      1. 🅰 Anna staat naast de plant.<br>
+      2. 🅱 Bram staat in de keuken.<br>
+      3. Het slachtoffer ✝ staat in de onderste rij, maar niet in een hoek.
+      <div class="reveal" id="miniR">
+        ✝ staat onderaan, niet in een hoek → <b>midden onderaan</b>.<br>
+        Anna staat naast de plant: rechts ervan of eronder. Rechts ervan kan niet, want die kolom is al bezet door ✝ → <b>Anna onder de plant</b>.<br>
+        Bram krijgt de enige rij en kolom die over zijn: <b>rechtsboven</b>. Dat is in de keuken ✓.<br>
+        ✝ ligt in de woonkamer en daar staat alleen Anna → <b>Anna is de dader.</b>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" id="miniBtn">Toon oplossing</button>
+      <button class="btn gold" data-go="game">Start het onderzoek →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 GAME -->
+<section class="screen" id="s-game">
+  <div class="boardwrap">
+    <div class="board-outer">
+      <div class="ylab" id="ylab"></div>
+      <div id="board"></div>
+      <div class="xlab" id="xlab"></div>
+    </div>
+    <div class="palette" id="palette"></div>
+  </div>
+  <div class="side2">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <h2 style="margin:0">🗄️ Kluizen</h2>
+      <span class="small" id="progress">0 van 8 gekraakt</span>
+    </div>
+    <div class="vaults" id="vaults"></div>
+    <div class="card clues">
+      <b>📋 Aanwijzingen</b>
+      <ol id="clueList"></ol>
+    </div>
+    <div class="actions">
+      <button class="btn" id="checkBtn">Controleer plattegrond</button>
+      <button class="btn gold" id="accuseBtn">Wijs de dader aan</button>
+      <button class="btn ghost" id="clearBtn" title="Plattegrond leegmaken">↺</button>
+      <span id="msg"></span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- VAULT MODAL -->
+<div class="modal" id="vm"><div class="box">
+  <button class="close" id="vmClose">×</button>
+  <div id="vmHead"></div>
+  <div class="task" id="vmTask"></div>
+  <div class="schrift">✏️ Schrijf je berekening in je schrift, met tussenstappen.</div>
+  <div class="ansrow" id="vmAns"></div>
+  <div class="fb" id="vmFb"></div>
+  <div style="display:flex;gap:8px;margin-top:6px">
+    <button class="btn ghost" id="vmHint">💡 Hint</button>
+  </div>
+  <div class="hintbox" id="vmH1"></div>
+  <div class="hintbox" id="vmH2"></div>
+  <div class="unlocked" id="vmUnl"></div>
+</div></div>
+
+<!-- ACCUSE MODAL -->
+<div class="modal" id="am"><div class="box">
+  <button class="close" onclick="closeM('am')">×</button>
+  <div id="amBody"></div>
+</div></div>
+
+<script>
+/* ---------- DATA ---------- */
+const PEOPLE = {
+  P:{name:"Prof. Pi",role:"slachtoffer",ch:"π",col:"#555b6e"},
+  K:{name:"Kok Karel",role:"kok",ch:"K",col:"#d9822b"},
+  T:{name:"Tuinman Tim",role:"tuinman",ch:"T",col:"#3a9d4f"},
+  B:{name:"Butler Bas",role:"butler",ch:"B",col:"#2f3a5c"},
+  G:{name:"Gravin Greet",role:"gravin",ch:"G",col:"#9b3fa8"},
+  N:{name:"Nicht Nadine",role:"nicht van Pi",ch:"N",col:"#d0453c"}
+};
+const ROOMS = ["BBBKKK","BBWKKS","WWWWSS","WWWHSS","EEHHTT","EEHHTT"];
+const RNAME = {B:"Bibliotheek",K:"Keuken",W:"Woonkamer",S:"Serre",H:"Hal",E:"Eetkamer",T:"Tuin"};
+const RCOL = {B:"var(--rB)",K:"var(--rK)",W:"var(--rW)",S:"var(--rS)",H:"var(--rH)",E:"var(--rE)",T:"var(--rT)"};
+const LABEL = {"0,0":"B","0,3":"K","2,0":"W","1,5":"S","3,3":"H","4,0":"E","4,4":"T"}; // row,col where room name shows
+const OBJ = {"0,0":["📚","boekenkast"],"0,4":["🍳","fornuis"],"2,1":["🎹","piano"],"3,2":["🛋️","bank"],
+             "2,5":["🪴","plant"],"4,0":["🍽️","eettafel"],"4,5":["🦆","vijver"],"5,3":["🧥","kapstok"]};
+const SOL = {P:[3,1],K:[0,3],T:[4,4],B:[5,2],G:[2,0],N:[1,5]}; // [row,col]
+const X = c=>c-3, Y = r=>3-r;
+const fmt = n=> (n<0? "−"+Math.abs(n) : ""+n);
+
+const VAULTS = [
+ {id:1, ic:"📍", par:"Assenstelsels", src:"Leerdoelentest opg. 2e",
+  task:`Je start in punt <span class="f">A(5, −4)</span>. Je gaat <b>2 naar links</b> en <b>3 naar beneden</b>. Dan kom je in punt <span class="f">Q</span>.<br>Schrijf de coördinaten van Q op.`,
+  ans:[3,-7], labels:["Q(","," ,")"],
+  wrong:{"7":"Naar links betekent dat x <b>kleiner</b> wordt: 5 − 2 = …","-1":"Naar beneden betekent dat y <b>kleiner</b> wordt: −4 − 3 = …","1":"Naar beneden: y wordt kleiner. Vanaf −4 nog 3 omlaag."},
+  h1:"Teken punt A in een assenstelsel in je schrift en tel de hokjes.",
+  h2:"x: 5 − 2. &nbsp; y: −4 − 3 (je gaat verder onder nul).",
+  clue:a=>`Kok Karel stond op de rij met <b>y = ${fmt(a[0])}</b> (de x-coördinaat van Q).`},
+ {id:2, ic:"🧭", par:"Assenstelsels", src:"Herhaling opg. 3e",
+  task:`Je start in punt <span class="f">U(3, 6)</span>. Je gaat <b>5 naar links</b> en <b>12 omlaag</b>. Dan kom je in punt <span class="f">A</span>.<br>Schrijf de coördinaten van A op.`,
+  ans:[-2,-6], labels:["A(","," ,")"],
+  wrong:{"8":"Naar links: x wordt <b>kleiner</b>. 3 − 5 = …","18":"Omlaag: y wordt <b>kleiner</b>. 6 − 12 = …","2":"Let op: 3 − 5 is kleiner dan nul.","6":"Let op: 6 − 12 is kleiner dan nul."},
+  h1:"Je gaat 5 naar links: dat is 5 aftrekken van de x-coördinaat.",
+  h2:"x: 3 − 5 = −2. Bereken y op dezelfde manier: 6 − 12.",
+  clue:a=>`Het slachtoffer, Prof. Pi, lag in de kolom met <b>x = ${fmt(a[0])}</b> (de x-coördinaat van A).`},
+ {id:3, ic:"🐱", par:"Grafieken en tabellen", src:"Leerdoelentest opg. 5a",
+  task:`Susan houdt van een pasgeboren kitten wekelijks het gewicht bij.
+  <table><tr><td>tijd in weken</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+  <tr><td>gewicht in gram</td><td>95</td><td>172</td><td>298</td><td>400</td><td>487</td><td>601</td><td>695</td><td>788</td></tr></table>
+  Met hoeveel gram is het gewicht van de kitten in <b>de vierde week</b> toegenomen?`,
+  ans:[87], labels:["","gram"],
+  wrong:{"487":"Dat is het gewicht <b>na</b> 4 weken. Je zoekt hoeveel er <b>bij</b> is gekomen.","114":"Dat is de toename in de <b>vijfde</b> week (van 4 naar 5).","102":"Dat is de <b>derde</b> week. De vierde week loopt van tijd 3 naar tijd 4."},
+  h1:"De vierde week begint op tijd 3 en eindigt op tijd 4.",
+  h2:"Toename = gewicht op tijd 4 − gewicht op tijd 3.",
+  clue:()=>`Tuinman Tim stond <b>naast de vijver</b> 🦆.`},
+ {id:4, ic:"⛵", par:"Woordformules", src:"Leerdoelentest opg. 7a",
+  task:`Bij jachthaven De Boei kun je een ligplaats voor een boot huren. De jaarlijkse kosten in euro's zijn<br>
+  <span class="f">kosten = 50 + 10 · oppervlakte</span>. Hierin is de oppervlakte in m².<br>
+  Wat zijn de jaarlijkse kosten voor een boot van <b>20 m²</b>?`,
+  ans:[250], labels:["€",""],
+  wrong:{"1200":"Je hebt eerst 50 + 10 gedaan. Maar <b>vermenigvuldigen gaat vóór optellen</b>!","80":"Je hebt 10 + 20 gedaan in plaats van 10 · 20.","200":"Vergeet het vaste bedrag van €50 niet."},
+  h1:"Vul 20 in op de plaats van 'oppervlakte'.",
+  h2:"Eerst 10 · 20 uitrekenen, daarna pas 50 erbij.",
+  clue:()=>`Butler Bas stond <b>naast de kapstok</b> 🧥 in de hal.`},
+ {id:5, ic:"🐠", par:"Formules met letters", src:"Leerdoelentest opg. 8b",
+  task:`Robin laat het water uit zijn aquarium stromen. Voor de waterhoogte geldt<br>
+  <span class="f">waterhoogte = 300 − 0,25 · t</span>.<br>Hierin is de waterhoogte in mm en t het aantal seconden.<br>
+  Bereken de waterhoogte na <b>honderd seconden</b>.`,
+  ans:[275], labels:["","mm"],
+  wrong:{"25":"Dat is hoeveel mm het water <b>gezakt</b> is. Wat blijft er over?","29975":"Vermenigvuldigen gaat vóór aftrekken: eerst 0,25 · 100.","27.5":"Het antwoord moet in <b>mm</b>, niet in cm."},
+  h1:"Vul t = 100 in.",
+  h2:"0,25 · 100 = 25. Dus 300 − 25 = …",
+  clue:()=>`Nicht Nadine was <b>in de serre</b>.`},
+ {id:6, ic:"🔤", par:"Formules met letters", src:"Leerdoelentest opg. 9a",
+  task:`Bereken <span class="f">5a − 8</span> voor <span class="f">a = −4</span>.`,
+  ans:[-28], labels:["",""],
+  wrong:{"12":"5 · −4 is <b>negatief</b>: −20. Ga verder vanaf −20.","-12":"5 · −4 = −20. En −20 − 8 gaat nog verder onder nul.","28":"Kijk nog eens naar het teken: −20 − 8 is negatief.","-9":"5a betekent 5 · a, niet 5 + a."},
+  h1:"5a betekent 5 · a. Vul −4 in: 5 · −4 − 8.",
+  h2:"5 · −4 = −20. Daarna −20 − 8.",
+  clue:()=>`Het slachtoffer lag <b>naast de piano</b> 🎹.`},
+ {id:7, ic:"➗", par:"Formules met letters", src:"opg. 57f",
+  task:`Gegeven is <span class="f">p = 5</span> en <span class="f">q = −7</span>.<br>
+  Bereken <span class="f">(p + q) : (3 − p)</span> &nbsp;<span class="small">(in het boek als breuk: p + q over 3 − p)</span>.`,
+  ans:[1], labels:["",""],
+  wrong:{"-1":"Bijna! Kijk naar de tekens: teller én noemer zijn allebei negatief.","6":"Reken eerst teller en noemer apart uit."},
+  h1:"Teller: 5 + −7. Noemer: 3 − 5. Reken ze eerst apart uit.",
+  h2:"Teller = −2, noemer = −2. Negatief gedeeld door negatief is …",
+  clue:a=>`Gravin Greet stond op de rij met <b>y = ${fmt(a[0])}</b>.`},
+ {id:8, ic:"🚲", par:"Formules met letters", src:"opg. 52a",
+  task:`Jasper fietst op vakantie. Nadat hij a uur heeft gefietst, staat zijn kilometerteller op<br>
+  <span class="f">t = 540 + 15a</span> &nbsp;(t is de tellerstand in km).<br>
+  De eerste dag fietst Jasper <b>zes uur</b>. Bereken de tellerstand aan het eind van die dag.`,
+  ans:[630], labels:["","km"],
+  wrong:{"3330":"15a betekent 15 · a. Eerst 15 · 6, daarna pas optellen.","561":"15a betekent 15 · a, niet 15 + a.","90":"Dat is hoeveel km hij die dag fietste. Wat is de <b>tellerstand</b>?"},
+  h1:"Vul a = 6 in: t = 540 + 15 · 6.",
+  h2:"15 · 6 = 90. Tel dat op bij de beginstand.",
+  clue:()=>`Kok Karel was <b>in de keuken</b>.`}
+];
+const BONUS = {id:"★", ic:"🦗", par:"Bonus · Formules met letters", src:"opg. E60a",
+  task:`Sneeuwboomkrekels tjirpen vaker als het warmer is. Een bioloog gebruikt de formule<br>
+  <span class="f">T = (n − 40) : 7 + 10</span>,<br>met T de temperatuur in °C en n het aantal keer tjirpen per minuut.<br>
+  In de tuin van de villa tjirpte een krekel <b>75 keer per minuut</b>. Hoe warm was het?`,
+  ans:[15], labels:["","°C"],
+  wrong:{"5":"Vergeet de + 10 aan het eind niet.","45":"Eerst 75 − 40, dan delen door 7, dan pas + 10."},
+  h1:"Volg de stappen: n − 40, dan : 7, dan + 10.",
+  h2:"75 − 40 = 35. 35 : 7 = 5. 5 + 10 = …",
+  clue:()=>`<i>Bonus:</i> Tuinman Tim stond op <b>(1, −1)</b>.`};
+
+/* ---------- NAV ---------- */
+function go(id){
+  document.querySelectorAll('section.screen').forEach(s=>s.classList.toggle('active',s.id==='s-'+id));
+  document.querySelectorAll('header nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* cast */
+const tokHTML = k=>`<span class="tok" style="background:color-mix(in srgb, ${PEOPLE[k].col} 22%, #fff);border:3px solid ${PEOPLE[k].col}">${PEOPLE[k].ch}</span>`;
+document.getElementById('cast').innerHTML = Object.keys(PEOPLE).map(k=>`<div>${tokHTML(k)}<span><b>${PEOPLE[k].name}</b><br><span class="small">${PEOPLE[k].role}</span></span></div>`).join('');
+
+/* rules mini */
+document.getElementById('miniBtn').onclick=()=>{
+  const m=document.querySelectorAll('#mini div');
+  m[3].textContent='🅰'; m[2].textContent='🅱'; m[7].textContent='✝';
+  document.getElementById('miniR').classList.add('show');
+};
+
+/* ---------- BOARD ---------- */
+let grid = Array.from({length:6},()=>Array(6).fill(null)); // null | 'x' | person key
+let tool = 'P';
+const board = document.getElementById('board');
+document.getElementById('ylab').innerHTML = [3,2,1,0,-1,-2].map(v=>`<div>${fmt(v)}</div>`).join('');
+document.getElementById('xlab').innerHTML = [-3,-2,-1,0,1,2].map(v=>`<div>${fmt(v)}</div>`).join('');
+document.querySelector('.ylab').insertAdjacentHTML('afterbegin','');
+
+function buildBoard(){
+  board.innerHTML='';
+  for(let r=0;r<6;r++)for(let c=0;c<6;c++){
+    const d=document.createElement('div'); d.className='cell'; const rm=ROOMS[r][c];
+    d.style.background=RCOL[rm];
+    if(r===0||ROOMS[r-1][c]!==rm) d.classList.add('bt');
+    if(r===5||ROOMS[r+1][c]!==rm) d.classList.add('bb');
+    if(c===0||ROOMS[r][c-1]!==rm) d.classList.add('bl');
+    if(c===5||ROOMS[r][c+1]!==rm) d.classList.add('br');
+    d.dataset.r=r; d.dataset.c=c;
+    d.onclick=()=>clickCell(r,c,d);
+    d.oncontextmenu=e=>{e.preventDefault(); if(!OBJ[r+','+c]){grid[r][c]= grid[r][c]==='x'?null:'x'; render();}};
+    board.appendChild(d);
+  }
+  render();
+}
+function clickCell(r,c,d){
+  if(OBJ[r+','+c]){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');flash('Op een voorwerp kan niemand staan.');return;}
+  if(tool==='erase'){grid[r][c]=null;}
+  else if(tool==='x'){grid[r][c]= grid[r][c]==='x'?null:'x';}
+  else{
+    if(grid[r][c]===tool){grid[r][c]=null;}
+    else{ // remove person elsewhere
+      for(let i=0;i<6;i++)for(let j=0;j<6;j++) if(grid[i][j]===tool) grid[i][j]=null;
+      grid[r][c]=tool;
+    }
+  }
+  render();
+}
+function render(){
+  const cells=board.children;
+  // conflicts
+  const conf=new Set();
+  for(let r=0;r<6;r++){const ps=[];for(let c=0;c<6;c++) if(grid[r][c]&&grid[r][c]!=='x') ps.push(c); if(ps.length>1) ps.forEach(c=>conf.add(r+','+c));}
+  for(let c=0;c<6;c++){const ps=[];for(let r=0;r<6;r++) if(grid[r][c]&&grid[r][c]!=='x') ps.push(r); if(ps.length>1) ps.forEach(r=>conf.add(r+','+c));}
+  for(let r=0;r<6;r++)for(let c=0;c<6;c++){
+    const d=cells[r*6+c], key=r+','+c, v=grid[r][c];
+    let h='';
+    if(LABEL[key]) h+=`<span class="rl">${RNAME[LABEL[key]]}</span>`;
+    if(OBJ[key]){ d.classList.add('obj'); h+=`<span class="ob">${OBJ[key][0]}</span><span class="ot">${OBJ[key][1]}</span>`; }
+    else{
+      if(v==='x') h+=`<span class="x">✗</span>`;
+      else if(v) h+=tokHTML(v)+`<span class="pn">${PEOPLE[v].name}</span>`;
+      if(!v||v==='x') h+=`<span class="co">(${fmt(X(c))}, ${fmt(Y(r))})</span>`;
+    }
+    d.innerHTML=h; d.classList.toggle('conflict',conf.has(key));
+    d.title = OBJ[key]? OBJ[key][1] : `${RNAME[ROOMS[r][c]]} (${fmt(X(c))}, ${fmt(Y(r))})`;
+  }
+  document.getElementById('msg').textContent='';
+}
+/* palette */
+const pal=document.getElementById('palette');
+function buildPalette(){
+  pal.innerHTML = Object.keys(PEOPLE).map(k=>`<button data-t="${k}">${tokHTML(k)}${PEOPLE[k].name}</button>`).join('')
+   + `<button data-t="x"><span class="xb">✗</span>wegstrepen</button><button data-t="erase"><span class="xb">⌫</span>gum</button>`;
+  pal.querySelectorAll('button').forEach(b=>b.onclick=()=>{tool=b.dataset.t; markTool();});
+  markTool();
+}
+function markTool(){pal.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.t===tool));}
+function flash(t,color){const m=document.getElementById('msg');m.innerHTML=t;m.style.color=color||'var(--red)';}
+
+/* ---------- VAULTS ---------- */
+const opened = {};
+const vaultsEl=document.getElementById('vaults');
+function buildVaults(){
+  vaultsEl.innerHTML = VAULTS.map(v=>`<button class="vault ${opened[v.id]?'open':''}" data-v="${v.id}">
+     <span><span class="ic">${opened[v.id]?'🔓':v.ic}</span> <b>Kluis ${v.id}</b></span><span class="par">${v.par}</span></button>`).join('');
+  vaultsEl.querySelectorAll('.vault').forEach(b=>b.onclick=()=>openVault(VAULTS.find(v=>v.id==b.dataset.v)));
+  const n=Object.keys(opened).filter(k=>k!=='★').length;
+  document.getElementById('progress').innerHTML=`${n} van 8 gekraakt` + (n>=6?` · <a href="#" id="bonusLink">🦗 bonuskluis</a>`:'');
+  const bl=document.getElementById('bonusLink'); if(bl) bl.onclick=e=>{e.preventDefault();openVault(BONUS);};
+  document.getElementById('clueList').innerHTML = VAULTS.map(v=> opened[v.id]
+     ? `<li>${v.clue(v.ans)} <span class="src">✓ kluis ${v.id}</span></li>`
+     : `<li class="locked">Kluis ${v.id} is nog op slot…</li>`).join('')
+     + (opened['★']?`<li style="list-style:'★ '">${BONUS.clue()}</li>`:'');
+}
+let cur=null, hintLvl=0;
+function parseNum(s){ s=(s||'').replace(/[−–]/g,'-').replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-]/g,''); if(s===''||s==='-') return NaN; return Number(s); }
+function openVault(v){
+  cur=v; hintLvl=0;
+  document.getElementById('vmHead').innerHTML=`<span class="tag">${v.par}</span><h2 style="margin-top:6px">${v.ic} Kluis ${v.id}</h2>`;
+  document.getElementById('vmTask').innerHTML=v.task;
+  const L=v.labels; let h='';
+  if(v.ans.length===2) h=`<span class="f">${L[0]}</span><input id="in0" inputmode="text"><span class="f">,</span><input id="in1" inputmode="text"><span class="f">${L[2]}</span>`;
+  else h=`<span class="f">${L[0]}</span><input id="in0" inputmode="text"><span>${L[1]}</span>`;
+  h+=`<button class="btn" id="vmCheck">Kraak de kluis</button>`;
+  document.getElementById('vmAns').innerHTML=h;
+  ['vmH1','vmH2'].forEach(id=>{const e=document.getElementById(id);e.style.display='none';});
+  document.getElementById('vmH1').innerHTML='💡 '+v.h1; document.getElementById('vmH2').innerHTML='💡💡 '+v.h2;
+  document.getElementById('vmHint').disabled=false;
+  const fb=document.getElementById('vmFb'); fb.className='fb'; fb.innerHTML='';
+  const u=document.getElementById('vmUnl');
+  if(opened[v.id]){ u.style.display='block'; u.innerHTML='🔓 <b>Aanwijzing:</b> '+v.clue(v.ans); v.ans.forEach((a,i)=>document.getElementById('in'+i).value=fmt(a)); }
+  else u.style.display='none';
+  document.getElementById('vmCheck').onclick=checkVault;
+  document.querySelectorAll('#vmAns input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')checkVault();});
+  document.getElementById('vm').classList.add('show');
+  setTimeout(()=>document.getElementById('in0').focus(),50);
+}
+function checkVault(){
+  const v=cur, fb=document.getElementById('vmFb');
+  const vals=v.ans.map((_,i)=>parseNum(document.getElementById('in'+i).value));
+  if(vals.some(isNaN)){fb.className='fb no';fb.innerHTML='Vul eerst een getal in.';return;}
+  const ok=vals.every((x,i)=>Math.abs(x-v.ans[i])<1e-9);
+  if(ok){
+    fb.className='fb ok'; fb.innerHTML='✔ Klopt! De kluis gaat open…';
+    opened[v.id]=true;
+    const u=document.getElementById('vmUnl'); u.style.display='block'; u.innerHTML='🔓 <b>Aanwijzing:</b> '+v.clue(v.ans);
+    buildVaults();
+  } else {
+    let tip='';
+    vals.forEach((x,i)=>{ if(Math.abs(x-v.ans[i])>1e-9 && v.wrong[String(x)]) tip=v.wrong[String(x)]; });
+    if(!tip && v.ans.length===2){ const wrongIdx=vals.findIndex((x,i)=>Math.abs(x-v.ans[i])>1e-9); tip = wrongIdx===0?'De x-coördinaat klopt nog niet.':'De x-coördinaat klopt, maar de y-coördinaat nog niet.'; }
+    fb.className='fb no'; fb.innerHTML='✘ Nog niet goed. '+(tip||'Controleer je berekening in je schrift, stap voor stap.');
+  }
+}
+document.getElementById('vmHint').onclick=()=>{
+  hintLvl++; document.getElementById('vmH1').style.display='block';
+  if(hintLvl>=2){document.getElementById('vmH2').style.display='block';document.getElementById('vmHint').disabled=true;}
+};
+function closeM(id){document.getElementById(id).classList.remove('show');}
+document.getElementById('vmClose').onclick=()=>closeM('vm');
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('show');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'));});
+
+/* ---------- CHECK & ACCUSE ---------- */
+function gridStatus(){
+  let placed=0, correct=0;
+  for(const k in SOL){
+    let pos=null; for(let r=0;r<6;r++)for(let c=0;c<6;c++) if(grid[r][c]===k) pos=[r,c];
+    if(pos){placed++; if(pos[0]===SOL[k][0]&&pos[1]===SOL[k][1]) correct++;}
+  }
+  return {placed,correct};
+}
+document.getElementById('checkBtn').onclick=()=>{
+  const s=gridStatus();
+  if(s.placed<6) flash(`Je hebt ${s.placed} van de 6 personen geplaatst. Zet eerst iedereen neer.`,'var(--navy2)');
+  else if(s.correct===6) flash('✔ De plattegrond klopt helemaal! Wie is de dader?','var(--green)');
+  else flash(`${s.correct} van de 6 personen staan goed. Controleer de aanwijzingen en de rij/kolom-regel.`);
+};
+document.getElementById('clearBtn').onclick=()=>{ if(confirmClear()){grid=Array.from({length:6},()=>Array(6).fill(null));render();} };
+let clearArmed=false;
+function confirmClear(){ if(clearArmed){clearArmed=false;return true;} clearArmed=true; flash('Klik nog een keer op ↺ om de plattegrond leeg te maken.','var(--navy2)'); setTimeout(()=>clearArmed=false,3000); return false; }
+
+document.getElementById('accuseBtn').onclick=()=>{
+  const b=document.getElementById('amBody');
+  b.innerHTML=`<h2>🕵️ Wie heeft Professor Pi vermoord?</h2>
+   <p style="font-size:17px">Kies de dader. Denk aan regel 5: de dader is de enige verdachte die <b>alleen met het slachtoffer in dezelfde kamer</b> is.</p>
+   <div class="cast">${['K','T','B','G','N'].map(k=>`<div style="cursor:pointer" data-acc="${k}">${tokHTML(k)}<b>${PEOPLE[k].name}</b></div>`).join('')}</div>
+   <div class="fb" id="accFb"></div>`;
+  b.querySelectorAll('[data-acc]').forEach(d=>d.onclick=()=>accuse(d.dataset.acc));
+  document.getElementById('am').classList.add('show');
+};
+function accuse(k){
+  const s=gridStatus(), fb=document.getElementById('accFb');
+  if(s.correct<6){ fb.className='fb no'; fb.innerHTML='De rechercheur wil eerst <b>bewijs</b>: zet alle personen goed op de plattegrond (controleer met de knop), dan pas kun je iemand beschuldigen.'; return; }
+  if(k!=='G'){ fb.className='fb no'; fb.innerHTML=`${PEOPLE[k].name} heeft een alibi: ${PEOPLE[k].name.split(' ')[1]} stond niet in de woonkamer bij Prof. Pi. Kijk welke kamer het slachtoffer met precies één ander deelt.`; return; }
+  document.getElementById('amBody').innerHTML=`<div class="confetti">🎉🔍🎉</div>
+   <h2 style="text-align:center">Zaak opgelost: Gravin Greet is de dader!</h2>
+   <p style="font-size:17px;line-height:1.55">Prof. Pi lag op <b>(−2, 0)</b> in de woonkamer. De enige andere persoon in de woonkamer was <b>Gravin Greet op (−3, 1)</b>. Alle anderen hebben een alibi: Karel in de keuken, Nadine in de serre, Bas in de hal en Tim in de tuin.</p>
+   <div class="card" style="font-size:16px"><b>✏️ Afsluiting in je schrift</b><br>
+   1. Welke kluis vond jij het moeilijkst? Schrijf op waarom.<br>
+   2. Schrijf de coördinaten van alle zes personen op.<br>
+   3. Kluis 4 had de formule kosten = 50 + 10 · oppervlakte. Waarom is het antwoord niet 1200?</div>`;
+}
+
+buildBoard(); buildPalette(); buildVaults();
+</script>
+</body>
+</html>
