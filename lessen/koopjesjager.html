@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koopjesjager</title>
+<meta name="claude:search" content="Een rekenspel voor groep 8 over procenten en korting, op rekenniveau 1F en 1S. Het begint met uitleg over procenten met een verhoudingstabel (van 100% naar 1% naar het gezochte percentage). Daarna rekenen leerlingen in vier rondes kortingen uit, vergelijken winkels en aanbiedingen zoals 3 halen 2 betalen, en doen boodschappen met een budget van 50 euro. Felrode uitverkoopstijl met gele prijskaartjes, punten en badges. Ook bekend als een sale- of koopjesspel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f2,#1a0b0d);--card:light-dark(#ffffff,#2a1417);--ink:light-dark(#1b1b1f,#fbeeee);--mute:light-dark(#6b5a5c,#c9b3b5);--red:#d7192b;--red2:light-dark(#b01322,#ff4d5e);--yel:#ffd23f;--ok:light-dark(#0f8a4a,#4fd88f);--bad:light-dark(#c0122a,#ff6b7a);--line:light-dark(#f0dcd6,#45282c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input{font:inherit;font-size:20px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:9em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.btn{background:var(--red);color:#fff}.btn:hover{filter:brightness(1.1)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:12px 0 26px}
+.home{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:600;text-decoration:none;border:2px solid rgba(255,255,255,.6);border-radius:12px;padding:8px 14px;min-height:44px;margin-bottom:12px}
+.home:hover{background:rgba(255,255,255,.15)}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+.logo{display:flex;gap:14px;align-items:center}
+.logo h1{font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.5px}
+.logo p{margin:2px 0 0;opacity:.9;font-size:16px}
+.tagsvg{width:64px;height:64px;flex:none;transform:rotate(-12deg)}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--yel);color:#1b1b1f;border-radius:10px 22px 22px 10px;padding:6px 16px 6px 14px;font-weight:600;font-size:15px;position:relative}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+</style>
+<header>
+  <div class="wrap" style="display:block"><a class="home" href="https://wis4all.nl" target="_top">← Terug naar Wis4all</a></div>
+  <div class="wrap">
+    <div class="logo">
+      <svg class="tagsvg" viewBox="0 0 64 64" aria-hidden="true"><path d="M30 4h26v26L28 58 6 36z" fill="#ffd23f" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="14" r="4" fill="#d7192b"/><text x="27" y="40" font-size="14" font-weight="800" font-family="Rubik,sans-serif" fill="#1b1b1f" transform="rotate(-45 27 36)">%</text></svg>
+      <div><h1>Koopjesjager</h1><p>Reken slim, shop slim: procenten en korting</p></div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat">Punten<b id="sPts">0</b></div>
+      <div class="stat">Bespaard<b id="sSaved">€ 0,00</b></div>
+      <div class="stat">Badges<b id="sBadges">0 / 5</b></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:26px 0 40px}
+.menu h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.menu>p{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.rcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--ink);font-weight:400}
+.rcard:hover{border-color:var(--red)}
+.rcard .lvl{align-self:flex-start;background:var(--yel);color:#1b1b1f;font-weight:800;font-size:14px;padding:2px 10px;border-radius:8px}
+.rcard h3{font-size:22px}
+.rcard p{margin:0;color:var(--mute);font-size:15px}
+.rcard .go{margin-top:auto;color:var(--red2);font-weight:800}
+.rcard.done{border-color:var(--ok)}
+.badgerow{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.badge{display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;border:2px dashed var(--line);color:var(--mute);font-size:15px}
+.badge.got{border:2px solid var(--yel);background:var(--yel);color:#1b1b1f;font-weight:600}
+.badge svg{width:22px;height:22px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.rule{background:var(--yel);color:#1b1b1f;border-radius:14px;padding:10px 16px;margin:0 0 18px;max-width:70ch}
+.save{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.save .note{flex-basis:100%;margin:0}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--red)}
+.ask2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<main class="wrap">
+  <section class="menu" id="menu">
+    <h2>Kies een ronde</h2>
+    <p>Je hebt een cadeaubon en het is uitverkoop! Laat zien dat je de echte koopjes vindt. Begin met de uitleg over procenten, speel dan de rondes en werk toe naar de eindbaas: het winkelmandje.</p>
+    <p class="rule"><b>Punten:</b> een goed antwoord in één keer is 10 punten, in twee keer 5 punten. Kom je er niet uit? Per vraag kun je 2 hints vragen, maar <b>elke hint kost 2 punten</b>.</p>
+    <div class="rounds" id="rounds"></div>
+    <div class="badgerow" id="badges"></div>
+    <div class="save">
+      <label class="chk"><input type="checkbox" id="keep"> Bewaar mijn punten en badges op dit apparaat</label>
+      <button class="ghost" id="reset" type="button">Opnieuw beginnen</button>
+      <p id="keepMsg" class="note" aria-live="polite">Zet het vinkje aan als je later verder wilt spelen. Op een gedeelde schoolcomputer ziet de volgende leerling dan jouw punten.</p>
+      <div id="resetAsk" class="ask2" hidden><span>Alle punten en badges wissen?</span><button class="btn" id="resetYes" type="button">Ja, wissen</button><button class="ghost" id="resetNo" type="button">Nee</button></div>
+    </div>
+    <p class="note">Alle winkels, producten en prijzen in dit spel zijn verzonnen.</p>
+  </section>
+
+<style>
+.play{display:none}
+.play.on{display:block}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.topbar h2{font-size:clamp(24px,3.6vw,32px)}
+.dots{display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.cur{outline:3px solid var(--red);outline-offset:1px}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px)}
+.qhead{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.icon{width:92px;height:92px;flex:none;background:light-dark(#fff1ec,#3a1d21);border-radius:20px;padding:10px}
+.icon svg{width:100%;height:100%}
+.qtext{font-size:clamp(19px,2.4vw,23px);font-weight:600;flex:1 1 260px}
+.ptag{display:inline-block;background:var(--yel);color:#1b1b1f;font-weight:800;padding:2px 12px 2px 10px;border-radius:6px 16px 16px 6px;white-space:nowrap}
+.old{text-decoration:line-through;color:var(--mute);font-weight:400}
+.answer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.answer label{font-weight:600}
+.hintrow{margin-top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.hint{margin:0;background:light-dark(#fff6d6,#3a3112);border-left:6px solid var(--yel);border-radius:10px;padding:10px 14px;font-size:16px}
+.fb{margin-top:18px;padding:14px 16px;border-radius:14px;display:none}
+.fb.on{display:block}
+.fb.ok{background:light-dark(#e3f7ea,#123222);border-left:6px solid var(--ok)}
+.fb.bad{background:light-dark(#fde6e8,#3a1418);border-left:6px solid var(--bad)}
+.fb b{font-size:19px}
+.fb p{margin:6px 0 0}
+.next{margin-top:16px}
+.shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:20px}
+.shop{background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:16px;text-align:left;color:var(--ink);font-weight:400;display:flex;flex-direction:column;gap:8px;position:relative}
+.shop:hover:not(:disabled){border-color:var(--red)}
+.shop.sel{border-color:var(--red)}
+.shop.right{border-color:var(--ok)}
+.shop h3{font-size:19px}
+.shop .deal{font-size:20px;font-weight:800;color:var(--red2)}
+.sticker{position:absolute;top:-10px;right:12px;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:8px;transform:rotate(6deg)}
+.even{align-self:flex-start}
+.bars{margin-top:12px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.bar .fill{height:28px;border-radius:8px;background:var(--line);display:flex;align-items:center;padding:0 10px;font-weight:600;white-space:nowrap}
+.bar.best .fill{background:var(--ok);color:#fff}
+.done-card{text-align:center;padding:30px 16px}
+.done-card h2{font-size:clamp(30px,5vw,44px)}
+.big{font-size:clamp(48px,9vw,80px);font-weight:800;color:var(--red2);line-height:1}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.scroll{overflow-x:auto}
+.vt{border-collapse:collapse;margin:10px 0;font-size:18px}
+.vt th,.vt td{border:2px solid var(--ink);padding:8px 12px;text-align:center;min-width:5.6em}
+.vt th{background:var(--yel);color:#1b1b1f;text-align:left;min-width:0}
+.vt tr.ar td{border:0;padding:2px 12px;font-weight:800;color:var(--red2);font-size:16px}
+.vt td.hid{color:var(--mute)}
+.vt td.new{background:light-dark(#fff1c2,#4a3c10);font-weight:800}
+.vt input{width:6em;font-size:18px;padding:6px 8px;text-align:center}
+input.good{border-color:var(--ok);background:light-dark(#e3f7ea,#123222)}
+input.wrong{border-color:var(--bad);background:light-dark(#fde6e8,#3a1418)}
+.klad{margin-top:18px;padding:12px 16px;border:2px dashed var(--line);border-radius:14px}
+.klad h3{font-size:17px}
+.klad p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.fbb{margin-top:6px}.fbb p{margin:6px 0 0}
+.ulayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:22px;align-items:center}
+@media(max-width:720px){.ulayout{grid-template-columns:minmax(0,1fr)}}
+.utext{font-size:18px}.utext p{margin:0 0 12px}
+.grid100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:min(100%,260px)}
+.grid100 i{aspect-ratio:1;background:var(--line);border-radius:3px}
+.grid100 i.on{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.steps{margin:8px 0 0;padding-left:1.3em}.steps li{margin:6px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:12px 0}
+.fact{background:var(--yel);color:#1b1b1f;border-radius:14px;padding:12px 14px;font-weight:600}
+.fact b{display:block;font-size:26px;font-weight:800}
+</style>
+  <section class="play" id="play">
+    <div class="topbar">
+      <h2 id="pTitle"></h2>
+      <div class="dots" id="dots"></div>
+      <button class="ghost" id="toMenu">Menu</button>
+    </div>
+    <div id="stage"></div>
+  </section>
+
+<style>
+.boss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:18px;align-items:start}
+@media(max-width:820px){.boss{grid-template-columns:minmax(0,1fr)}}
+.wish{background:var(--yel);color:#1b1b1f;border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.wish b{font-weight:800}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;position:relative}
+.item.w{border-color:var(--yel)}
+.item.in{opacity:.55}
+.item .icon{width:64px;height:64px;padding:6px;border-radius:14px}
+.item h3{font-size:17px}
+.item .deal{font-weight:800;color:var(--red2)}
+.item .ask{display:none;gap:8px;flex-wrap:wrap;align-items:center}
+.item .ask.on{display:flex}
+.item .ask input{width:6.5em;font-size:18px}
+.item .msg{font-size:14px;margin:0}
+.item .hint{font-size:14px;padding:6px 10px}
+.item .hb{min-height:36px;padding:4px 12px;font-size:14px}
+.wtag{position:absolute;top:8px;right:8px;background:var(--yel);color:#1b1b1f;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px}
+.cart{background:var(--card);border:2px solid var(--red);border-radius:18px;padding:16px;position:sticky;top:12px}
+.cart h3{font-size:22px;margin-bottom:8px}
+.cart ul{list-style:none;padding:0;margin:0 0 10px}
+.cart li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.cart li button{min-height:32px;padding:2px 10px;font-size:13px}
+.cline{display:flex;justify-content:space-between;font-weight:600;margin:4px 0}
+.budget{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 14px}
+.budget div{height:100%;background:var(--red);transition:width .3s}
+.receipt{max-width:460px;margin:0 auto;background:var(--card);border:2px dashed var(--mute);border-radius:6px;padding:20px;font-size:16px;text-align:left}
+.receipt li{display:flex;justify-content:space-between;gap:8px}
+.receipt ul{list-style:none;padding:0}
+</style>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const c2=v=>Math.round(v*100)/100;
+const eur=v=>'€ '+c2(v).toFixed(2).replace('.',',');
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const num=s=>{s=String(s).trim().replace(/[€\s]/g,'').replace(/,-+$/,'').replace(',','.');return s===''||isNaN(s)?NaN:parseFloat(s)};
+const same=(a,b)=>Math.abs(a-b)<0.005;
+
+const I={
+shoe:'<path d="M6 40c0-6 2-14 6-16l8 2c3 6 10 9 18 10l16 4c4 1 5 4 5 8H6z" fill="#e63946"/><rect x="6" y="46" width="53" height="6" rx="3" fill="#fff" stroke="#1b1b1f" stroke-width="2"/><path d="M22 30l4-3M26 33l4-3M30 35l4-3" stroke="#fff" stroke-width="2"/>',
+hoodie:'<path d="M20 12h24l14 12-6 8-6-4v28H18V28l-6 4-6-8z" fill="#3a86ff"/><path d="M26 12c0 7 12 7 12 0" fill="#1b1b1f" opacity=".3"/><rect x="24" y="40" width="16" height="8" rx="2" fill="#2a6bd1"/>',
+ball:'<circle cx="32" cy="32" r="24" fill="#fff" stroke="#1b1b1f" stroke-width="3"/><path d="M32 22l9 7-3 11H26l-3-11z" fill="#1b1b1f"/><path d="M32 22V9M41 29l12-4M38 40l7 10M26 40l-7 10M23 29l-12-4" stroke="#1b1b1f" stroke-width="2"/>',
+buds:'<rect x="10" y="22" width="44" height="28" rx="14" fill="#f1f1f1" stroke="#1b1b1f" stroke-width="2"/><path d="M10 34h44" stroke="#1b1b1f" stroke-width="2"/><circle cx="32" cy="42" r="2" fill="#2ec4b6"/>',
+game:'<path d="M14 22h36c6 0 10 8 10 18 0 8-6 10-10 4l-4-6H18l-4 6c-4 6-10 4-10-4 0-10 4-18 10-18z" fill="#6a4c93"/><path d="M18 29v10M13 34h10" stroke="#fff" stroke-width="3"/><circle cx="44" cy="31" r="3" fill="#ffd23f"/><circle cx="50" cy="37" r="3" fill="#ff595e"/>',
+cap:'<path d="M10 40c0-15 9-24 22-24s22 9 22 24z" fill="#ff8c42"/><path d="M40 40h20c0 4-4 7-9 7H40z" fill="#d96a1e"/><circle cx="32" cy="16" r="3" fill="#d96a1e"/>',
+bag:'<rect x="14" y="18" width="36" height="40" rx="8" fill="#2a9d8f"/><path d="M24 18v-4a8 8 0 0116 0v4" fill="none" stroke="#1b1b1f" stroke-width="3"/><rect x="20" y="36" width="24" height="14" rx="4" fill="#21867a"/>',
+skate:'<rect x="4" y="24" width="56" height="9" rx="4.5" fill="#ff595e"/><path d="M14 33v4M50 33v4" stroke="#1b1b1f" stroke-width="3"/><circle cx="14" cy="42" r="5" fill="#1b1b1f"/><circle cx="50" cy="42" r="5" fill="#1b1b1f"/>',
+book:'<rect x="14" y="8" width="36" height="48" rx="3" fill="#ffd23f" stroke="#1b1b1f" stroke-width="2"/><path d="M20 16h24M20 22h16" stroke="#1b1b1f" stroke-width="3"/><circle cx="32" cy="40" r="8" fill="#ff595e"/><circle cx="29" cy="38" r="1.5" fill="#fff"/><circle cx="35" cy="38" r="1.5" fill="#fff"/>',
+chips:'<path d="M16 8h32l-3 6 3 6-3 28 3 6H16l3-6-3-28 3-6z" fill="#ffbe0b"/><ellipse cx="32" cy="34" rx="10" ry="8" fill="#e85d04"/><path d="M19 14h26" stroke="#e85d04" stroke-width="2"/>',
+can:'<rect x="20" y="10" width="24" height="46" rx="5" fill="#e63946"/><rect x="20" y="26" width="24" height="12" fill="#fff"/><rect x="24" y="7" width="16" height="5" rx="2" fill="#adb5bd"/>',
+socks:'<path d="M22 6h16v26l12 10c4 4 2 14-6 14-3 0-5-1-7-3L22 40z" fill="#8338ec"/><rect x="22" y="6" width="16" height="7" fill="#ffd23f"/>',
+key:'<circle cx="22" cy="22" r="11" fill="none" stroke="#8d99ae" stroke-width="5"/><path d="M30 30l20 20M42 42l5-5M47 47l4-4" stroke="#8d99ae" stroke-width="5"/><rect x="6" y="38" width="16" height="18" rx="5" fill="#ff595e"/>',
+phone:'<rect x="18" y="6" width="28" height="52" rx="6" fill="#06d6a0"/><circle cx="26" cy="14" r="3" fill="#1b1b1f"/><path d="M24 42h16" stroke="#fff" stroke-width="3"/>',
+bottle:'<rect x="22" y="16" width="20" height="42" rx="6" fill="#118ab2"/><rect x="26" y="6" width="12" height="10" rx="2" fill="#1b1b1f"/><rect x="22" y="30" width="20" height="8" fill="#fff"/>',
+console:'<rect x="6" y="18" width="52" height="28" rx="8" fill="#1b1b1f"/><rect x="18" y="22" width="28" height="20" rx="2" fill="#4cc9f0"/><circle cx="12" cy="30" r="3" fill="#ff595e"/><circle cx="52" cy="34" r="3" fill="#ffd23f"/>',
+scooter:'<path d="M42 8h10M47 8l-6 34H16" stroke="#1b1b1f" stroke-width="4" fill="none"/><rect x="14" y="39" width="30" height="6" rx="3" fill="#2ec4b6"/><circle cx="14" cy="50" r="6" fill="#1b1b1f"/><circle cx="46" cy="50" r="6" fill="#1b1b1f"/>',
+cake:'<rect x="10" y="30" width="44" height="24" rx="4" fill="#f9c74f"/><path d="M10 38c6 4 10-4 15 0s10-4 15 0 9-4 14 0" stroke="#fff" stroke-width="4" fill="none"/><rect x="30" y="16" width="4" height="14" fill="#ff006e"/><path d="M32 6c3 4 3 7 0 9-3-2-3-5 0-9z" fill="#ff8c42"/>',
+garland:'<path d="M4 14c18 14 38 14 56 0" stroke="#1b1b1f" stroke-width="2" fill="none"/><path d="M9 18l5 17 7-13z" fill="#ff595e"/><path d="M24 23l4 17 7-15z" fill="#ffd23f"/><path d="M40 23l3 17 8-14z" fill="#3a86ff"/><path d="M53 17l1 15 6-11z" fill="#06d6a0"/>',
+balloons:'<ellipse cx="24" cy="22" rx="11" ry="14" fill="#ff006e"/><ellipse cx="42" cy="26" rx="10" ry="13" fill="#3a86ff"/><path d="M24 36c0 8 6 12 8 22M42 39c0 8-6 12-10 19" stroke="#1b1b1f" stroke-width="2" fill="none"/>',
+veg:'<path d="M12 34h40l-5 20H17z" fill="#90be6d"/><circle cx="24" cy="30" r="7" fill="#e63946"/><circle cx="36" cy="28" r="7" fill="#e63946"/><rect x="40" y="8" width="7" height="26" rx="3.5" fill="#f8961e" transform="rotate(20 43 21)"/>',
+candy:'<path d="M4 20l14 12-14 12zM60 20L46 32l14 12z" fill="#ff006e"/><circle cx="32" cy="32" r="15" fill="#ff006e"/><path d="M23 25l18 14M25 37l10-14" stroke="#fff" stroke-width="3"/>'};
+const svg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${I[k]}</svg>`;
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7z" fill="currentColor"/></svg>';
+
+const P=[{n:'Sneakers',i:'shoe',min:50,max:90},{n:'Hoodie',i:'hoodie',min:25,max:50},{n:'Voetbal',i:'ball',min:15,max:35},{n:'Draadloze oordopjes',i:'buds',min:30,max:80},{n:'Game',i:'game',min:30,max:70},{n:'Pet',i:'cap',min:10,max:25},{n:'Rugzak',i:'bag',min:20,max:45},{n:'Skateboard',i:'skate',min:40,max:70},{n:'Stripboek',i:'book',min:8,max:20}];
+const SM=[{n:'zakken chips',e:'zak chips',i:'chips',p:[1.8,2.2]},{n:'blikjes frisdrank',e:'blikje frisdrank',i:'can',p:[0.8,1.4]},{n:'zakken snoep',e:'zak snoep',i:'candy',p:[2.6,3.4]},{n:'stripboeken',e:'stripboek',i:'book',p:[4,5,6]},{n:'taarten',e:'taart',i:'cake',p:[7,9,12],ns:[2,3,4]},{n:'slingers',e:'slinger',i:'garland',p:[3.2,3.8]},{n:'zakken ballonnen',e:'zak ballonnen',i:'balloons',p:[2.4,3.6]},{n:'bakjes snackgroente',e:'bakje snackgroente',i:'veg',p:[1.2,2]}];
+const FILL=[{n:'Sokken',i:'socks',min:5,max:12},{n:'Sleutelhanger',i:'key',min:3,max:8},{n:'Telefoonhoesje',i:'phone',min:10,max:20},{n:'Snoeppakket',i:'candy',min:4,max:10},{n:'Bidon',i:'bottle',min:6,max:14}];
+const EXP=[{n:'Spelcomputer',i:'console',min:180,max:260},{n:'Elektrische step',i:'scooter',min:200,max:300}];
+const STEP={50:2,25:4,75:4,10:5,20:5};
+const priceFor=(k,pr)=>{const s=STEP[k]||5;return s*r(Math.ceil(pr.min/s),Math.floor(pr.max/s))};
+
+const ROUNDS=[
+{id:0,lvl:'Begin hier',t:'Uitleg: procenten',d:'Leer met een verhoudingstabel rekenen: van 100% naar 1% naar het percentage dat je zoekt.'},
+{id:1,lvl:'Opwarmen',t:'Ronde 1: Wat betaal je?',d:'Reken de korting uit bij 50%, 25%, 10% en meer.'},
+{id:2,lvl:'Iets lastiger',t:'Ronde 2: Welke winkel?',d:'Twee winkels, één product. Waar is het echt goedkoper? Let op nepdeals!'},
+{id:3,lvl:'Moeilijk',t:'Ronde 3: Slim inslaan',d:'Boodschappen voor het klassenfeest: taart, versiering, snackgroente en meer. Welke aanbieding is het voordeligst?'},
+{id:4,lvl:'Eindbaas',t:'Eindbaas: Winkelmandje',d:'Je hebt een cadeaukaart van €50 en een lange verlanglijst. Kies slim en maak je kaart zo goed mogelijk op!'}];
+const BADGES=[{id:'b1',n:'Rekenstarter'},{id:'b2',n:'Slimme vergelijker'},{id:'b3',n:'Koopjeskoning'},{id:'nep',n:'Nepdeal-detective'},{id:'b4',n:'Budgetbaas'}];
+
+let st={pts:0,saved:0,badges:[],done:[]};
+let game=null;
+
+const KEY='koopjesjager-v1';let keep=false;
+const store=()=>{try{keep?localStorage.setItem(KEY,JSON.stringify(st)):localStorage.removeItem(KEY)}catch(e){}};
+const hud=()=>{$('#sPts').textContent=st.pts;$('#sSaved').textContent=eur(st.saved);$('#sBadges').textContent=st.badges.length+' / 5';store()};
+const award=(p,s=0)=>{st.pts=Math.max(0,st.pts+p);st.saved=c2(st.saved+s);hud()};
+const badge=id=>{if(!st.badges.includes(id)){st.badges.push(id);hud()}};
+
+function menu(){
+  $('#play').classList.remove('on');$('#menu').style.display='';
+  $('#rounds').innerHTML=ROUNDS.map(x=>`<button class="rcard${st.done.includes(x.id)?' done':''}" data-r="${x.id}"><span class="lvl">${x.lvl}</span><h3>${x.t}</h3><p>${x.d}</p><span class="go">${st.done.includes(x.id)?'Nog een keer':'Start'} →</span></button>`).join('');
+  $('#badges').innerHTML=BADGES.map(b=>`<span class="badge${st.badges.includes(b.id)?' got':''}">${STAR}${b.n}</span>`).join('');
+  hud();window.scrollTo({top:0});
+}
+
+function start(id){
+  $('#menu').style.display='none';$('#play').classList.add('on');
+  $('#pTitle').textContent=ROUNDS.find(x=>x.id===id).t;
+  if(id===0)return uitleg();
+  if(id===4){$('#dots').innerHTML='';return boss()}
+  const gen={1:q1,2:q2,3:q3}[id];let qs=Array.from({length:6},gen);
+  if(id===3){qs=[];const used=new Set();while(qs.length<6){const q=q3();if(!used.has(q.s.e)){used.add(q.s.e);qs.push(q)}}}
+  game={id,qs,i:0,res:[]};
+  show();
+}
+function dots(){$('#dots').innerHTML=game.qs.map((_,k)=>`<span class="dot${game.res[k]===true?' ok':game.res[k]===false?' bad':''}${k===game.i?' cur':''}"></span>`).join('')}
+
+/* ---------- Ronde 1 ---------- */
+function q1(){const pr=pick(P),k=pick([50,50,25,25,10,10,20,75]),p=priceFor(k,pr),d=c2(p*k/100),ask=Math.random()<.35?'k':'b';return{pr,k,p,d,ask,ans:ask==='k'?d:c2(p-d)}}
+function vt(p,k,show=3,inputs=false,hl=-1){
+  const amt=[eur(p),eur(p/100),eur(p*k/100)];
+  const cell=i=>inputs&&i>0?`<td><input id="vt${i}" inputmode="decimal" autocomplete="off" aria-label="Bedrag bij ${i===1?1:k} procent" placeholder="€"></td>`:`<td class="${i<show?(i===hl?'new':''):'hid'}">${i<show?amt[i]:'?'}</td>`;
+  const ar=`<tr class="ar"><td></td><td></td><td>${show>1||inputs?'→ : 100':''}</td><td>${show>2||inputs?'→ × '+k:''}</td></tr>`;
+  return `<div class="scroll"><table class="vt">${ar}<tr><th>Procent</th><td>100%</td><td>1%</td><td>${k}%</td></tr><tr><th>Bedrag</th>${cell(0)}${cell(1)}${cell(2)}</tr>${ar}</table></div>`}
+function ex1(q){const{k,p,d}=q;return `${vt(p,k)}<p>100% is ${eur(p)}. Deel door 100: 1% is ${eur(p/100)}. Doe × ${k}: ${k}% is ${k} × ${eur(p/100)} = ${eur(d)}.</p><p>De korting is ${eur(d)}. Je betaalt ${eur(p)} − ${eur(d)} = ${eur(p-d)}.</p>`}
+function ex1old(q){const{k,p,d}=q;const t={50:`50% is de helft. De helft van ${eur(p)} is ${eur(d)}.`,25:`25% is een kwart. ${eur(p)} : 4 = ${eur(d)}.`,75:`75% is driekwart. ${eur(p)} : 4 = ${eur(p/4)}, en 3 × ${eur(p/4)} = ${eur(d)}.`,10:`10% is een tiende. ${eur(p)} : 10 = ${eur(d)}.`,20:`20% is 2 × 10%. 10% van ${eur(p)} is ${eur(p/10)}, dus 20% is ${eur(d)}.`}[k];return `${t} Je krijgt ${eur(d)} korting en betaalt ${eur(p)} − ${eur(d)} = ${eur(p-d)}.`}
+
+/* ---------- Ronde 2 ---------- */
+function offer(pr){const t=pick(['pct','pct','eur','nu']);let o={t};
+  if(t==='pct'){o.k=pick([10,20,25,50]);o.base=priceFor(o.k,pr);o.fin=c2(o.base*(1-o.k/100));o.label=`${o.k}% korting`}
+  else if(t==='eur'){o.base=r(pr.min,pr.max);o.d=pick([1,2,3,5,8,10].filter(x=>x<o.base*.5).slice(-4)||[1]);if(!o.d)o.d=1;o.fin=o.base-o.d;o.label=`${eur(o.d)} korting`}
+  else{o.base=r(pr.min,pr.max);o.fin=o.base-r(1,Math.max(1,Math.round(o.base*.3)));o.label=`Nu voor ${eur(o.fin)}`}
+  return o}
+function nep(pr){const base=r(pr.min,pr.max),fin=base+r(2,8);return{t:'nep',base,fin,label:`Van ${eur(base)} voor ${eur(fin)}`}}
+function q2(){const pr=pick(P),A=offer(pr);let B;const x=Math.random();
+  if(x<.25)B=nep(pr);else if(x<.4){const d=pick([2,3,5]);B={t:'eur',base:A.fin+d,d,fin:A.fin,label:`${eur(d)} korting`}}else B=offer(pr);
+  if(B.t!=='nep'&&B.t!=='eur'&&same(A.fin,B.fin))B.fin=c2(B.fin+1);
+  const sw=Math.random()<.5;const a=sw?B:A,b=sw?A:B;
+  return{pr,a,b,ans:same(a.fin,b.fin)?'=':a.fin<b.fin?'A':'B'}}
+function exO(o,n){const h=`<b>${n}:</b> `;
+  if(o.t==='pct')return h+`100% = ${eur(o.base)}, 1% = ${eur(o.base/100)}, ${o.k}% = ${o.k} × ${eur(o.base/100)} = ${eur(o.base-o.fin)} korting. Je betaalt ${eur(o.fin)}.`;
+  if(o.t==='eur')return h+`${eur(o.base)} − ${eur(o.d)} = ${eur(o.fin)}.`;
+  if(o.t==='nu')return h+`je betaalt ${eur(o.fin)} (dat is ${eur(o.base-o.fin)} minder).`;
+  return h+`pas op! ${eur(o.fin)} is méér dan ${eur(o.base)}. Dit is een <b>nepaanbieding</b>.`}
+
+/* ---------- Ronde 3 ---------- */
+const fl=Math.floor;
+const DEALS=[
+{l:'3 halen, 2 betalen',f:(n,p)=>p*(n-fl(n/3)),u:(n,p)=>`Je betaalt er ${n-fl(n/3)} van de ${n}: ${n-fl(n/3)} × ${eur(p)} = ${eur(p*(n-fl(n/3)))}.`},
+{l:'2e halve prijs',f:(n,p)=>p*n-fl(n/2)*p/2,u:(n,p)=>`${n} × ${eur(p)} = ${eur(n*p)}. Bij ${fl(n/2)} stuks krijg je de helft (${eur(p/2)}) terug: ${eur(n*p)} − ${eur(fl(n/2)*p/2)} = ${eur(p*n-fl(n/2)*p/2)}.`},
+{l:'1 + 1 gratis',f:(n,p)=>p*Math.ceil(n/2),u:(n,p)=>`Je betaalt er ${Math.ceil(n/2)}: ${Math.ceil(n/2)} × ${eur(p)} = ${eur(p*Math.ceil(n/2))}.`},
+{l:'25% korting',f:(n,p)=>p*n*.75,u:(n,p)=>`${n} × ${eur(p)} = ${eur(n*p)}. 25% (een kwart) eraf: ${eur(n*p)} − ${eur(n*p/4)} = ${eur(n*p*.75)}.`},
+{l:'30% korting',f:(n,p)=>p*n*.7,u:(n,p)=>`${n} × ${eur(p)} = ${eur(n*p)}. 10% is ${eur(n*p/10)}, dus 30% is ${eur(n*p*.3)}. Je betaalt ${eur(n*p*.7)}.`},
+{l:'50 cent korting per stuk',f:(n,p)=>(p-.5)*n,u:(n,p)=>`Per stuk ${eur(p)} − € 0,50 = ${eur(p-.5)}. ${n} × ${eur(p-.5)} = ${eur((p-.5)*n)}.`}];
+function q3(){for(let t=0;t<300;t++){const s=pick(SM),p=pick(s.p),n=pick(s.ns||[2,3,4,6]);const ds=shuffle(DEALS).slice(0,3).map(d=>({...d,c:c2(d.f(n,p))}));const m=Math.min(...ds.map(d=>d.c));if(ds.filter(d=>same(d.c,m)).length===1&&ds.every(d=>d.c<n*p-.001)){return{s,p,n,ds,best:ds.findIndex(d=>same(d.c,m)),m}}}}
+
+/* ---------- vraag tonen ---------- */
+function show(){
+  dots();const q=game.qs[game.i];game.tries=0;game.step=0;game.h=0;let h='';
+  if(game.id===1){
+    h=`<div class="qcard"><div class="qhead"><div class="icon">${svg(q.pr.i)}</div><div class="qtext">${q.pr.n} kost normaal <span class="ptag">${eur(q.p)}</span><br>Nu met <b style="color:var(--red2)">${q.k}% korting</b>!<br>${q.ask==='k'?'Hoeveel euro korting krijg je?':'Hoeveel moet je nu betalen?'}</div></div>
+    <form class="answer" id="f"><label for="ans">Antwoord: €</label><input id="ans" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form><div class="klad"><h3>Kladblok: verhoudingstabel</h3><p>Vul de tabel in als je wilt. Een goed vakje wordt groen.</p>${vt(q.p,q.k,1,true)}</div><div class="hintrow"><button class="ghost" id="hint" type="button">Hint vragen (kost 2 punten, nog 2)</button><div id="hintTxt"></div></div><div class="fb" id="fb"></div></div>`;
+  }else if(game.id===2){
+    const card=(o,n)=>`<button class="shop" data-c="${n}">${o.t==='nep'?'<span class="sticker">SALE!</span>':''}<h3>Winkel ${n}</h3><span>Normaal <span class="${o.t==='nep'?'':'old'}">${eur(o.base)}</span></span><span class="deal">${o.label}</span></button>`;
+    h=`<div class="qcard"><div class="qhead"><div class="icon">${svg(q.pr.i)}</div><div class="qtext">Je wilt ${/s$/.test(q.pr.n)?'':'een '}${q.pr.n.toLowerCase()} kopen. Waar betaal je het minst?</div></div>
+    <div class="shops">${card(q.a,'A')}${card(q.b,'B')}</div><div class="answer"><button class="ghost even shopeq" data-c="=">Even duur</button></div><div class="hintrow"><button class="ghost" id="hint" type="button">Hint vragen (kost 2 punten, nog 2)</button><div id="hintTxt"></div></div><div class="fb" id="fb"></div></div>`;
+  }else{
+    h=`<div class="qcard"><div class="qhead"><div class="icon">${svg(q.s.i)}</div><div class="qtext">Voor de klassenavond heb je <b>${q.n} ${q.s.n}</b> nodig. Eén ${q.s.e} kost <span class="ptag">${eur(q.p)}</span><br>Welke aanbieding is het voordeligst?</div></div>
+    <div class="shops">${q.ds.map((d,k)=>`<button class="shop" data-c="${k}"><h3>Winkel ${'ABC'[k]}</h3><span class="deal">${d.l}</span></button>`).join('')}</div>
+    <div id="step2"></div><div class="hintrow"><button class="ghost" id="hint" type="button">Hint vragen (kost 2 punten, nog 2)</button><div id="hintTxt"></div></div><div class="fb" id="fb"></div></div>`;
+  }
+  $('#stage').innerHTML=h;
+  const inp=$('#ans');if(inp)inp.focus();
+}
+
+function feedback(ok,title,body,next=true){
+  const fb=$('#fb');fb.className='fb on '+(ok?'ok':'bad');
+  fb.innerHTML=`<b>${title}</b><div class="fbb">${body}</div>${next?`<button class="btn next" id="nx">${game.i<5?'Volgende vraag':'Bekijk je score'}</button>`:''}`;
+  if(next){$('#nx').focus()}
+}
+function finish(ok){game.res[game.i]=ok;dots();$('#stage').querySelectorAll('input,.shop,.shopeq,form button,#hint').forEach(e=>e.disabled=true)}
+
+$('#stage').addEventListener('submit',e=>{
+  if(!game||game.id===4||game.id===0)return;e.preventDefault();const q=game.qs[game.i],v=num($('#ans').value);
+  if(isNaN(v)){feedback(false,'Typ een bedrag','Bijvoorbeeld 12,50',false);return}
+  if(game.id===1){
+    if(same(v,q.ans)){finish(true);award(game.tries?5:10,q.d);feedback(true,game.tries?'Goed, in twee keer!':'Helemaal goed!',ex1(q))}
+    else if(++game.tries<2){feedback(false,'Nog niet goed','Probeer het nog een keer.'+(game.h<2?' Je kunt ook een hint vragen.':''),false);$('#ans').select()}
+    else{finish(false);feedback(false,`Het antwoord is ${eur(q.ans)}`,ex1(q))}
+  }else if(game.id===3){
+    if(same(v,q.m)){finish(game.res3);award(game.tries?5:10);feedback(true,'Klopt!',q.ds[q.best].u(q.n,q.p)+bars(q))}
+    else if(++game.tries<2){feedback(false,'Nog niet goed','Probeer het nog een keer.'+(game.h<2?' Je kunt ook een hint vragen.':''),false);$('#ans').select()}
+    else{finish(false);feedback(false,`Het totaal is ${eur(q.m)}`,q.ds[q.best].u(q.n,q.p)+bars(q))}
+  }
+});
+const PH={50:'50% is de helft van de prijs.',25:'25% is een kwart: deel de prijs door 4.',75:'75% is driekwart: deel door 4 en doe dat keer 3.',10:'10% is een tiende: deel de prijs door 10.',20:'20% is 2 × 10%: deel door 10 en doe keer 2.'};
+const oh=o=>o.t==='pct'?`1% van ${eur(o.base)} is ${eur(o.base/100)}. Doe × ${o.k} en haal dat eraf.`:o.t==='eur'?`${eur(o.base)} min ${eur(o.d)}.`:o.t==='nu'?'De nu-prijs is wat je betaalt.':'Kijk goed: is de nieuwe prijs echt lager dan de oude?';
+function hintList(){const q=game.qs[game.i];
+  if(game.id===1)return[`Gebruik de verhoudingstabel. 100% = ${eur(q.p)}. Deel door 100: wat is 1%?`,`1% = ${eur(q.p/100)}. Doe × ${q.k}, dan weet je hoeveel ${q.k}% is.`+(q.ask==='b'?' Haal dat daarna van de prijs af.':'')];
+  if(game.id===2)return['Reken voor beide winkels uit wat je echt betaalt. De normale prijs kan verschillen!',`Winkel A: ${oh(q.a)} Winkel B: ${oh(q.b)}`];
+  if(game.step===0)return[`Reken eerst uit wat ${q.n} stuks zonder aanbieding kosten: ${q.n} × ${eur(q.p)}.`,'Bij "halen, betalen" en "gratis": tel hoeveel stuks je echt betaalt. Bij procenten: haal dat deel van het totaal af.'];
+  const b=q.ds[q.best];return[`Zonder aanbieding kost het ${q.n} × ${eur(q.p)} = ${eur(q.n*q.p)}.`,b.u(q.n,q.p).split('. ')[0]+'.'];}
+function giveHint(){if(game.h>=2)return;const t=hintList()[game.h++];award(-2);$('#hintTxt').insertAdjacentHTML('beforeend',`<p class="hint"><b>Hint ${game.h} (−2 punten):</b> ${t}</p>`);const b=$('#hint');b.textContent=game.h<2?`Hint vragen (kost 2 punten, nog ${2-game.h})`:'Geen hints meer';if(game.h>=2)b.disabled=true}
+function bars(q){const mx=Math.max(...q.ds.map(d=>d.c),q.n*q.p);return `<div class="bars">${q.ds.map((d,k)=>`<div class="bar${k===q.best?' best':''}"><span>${'ABC'[k]}: ${d.l}</span><div class="fill" style="width:${Math.max(30,d.c/mx*100)}%">${eur(d.c)}</div></div>`).join('')}<div class="bar"><span>Zonder aanbieding</span><div class="fill" style="width:100%">${eur(q.n*q.p)}</div></div></div>`}
+
+$('#stage').addEventListener('click',e=>{
+  if(e.target.closest('#hint')&&game&&game.id>0&&game.id<4){giveHint();return}
+  if(e.target.closest('#nx')){game.i++;game.i<6?show():endRound();return}
+  const b=e.target.closest('[data-c]');if(!b||b.disabled||!game)return;const q=game.qs[game.i],c=b.dataset.c;
+  if(game.id===2){
+    const ok=c===q.ans;b.classList.add('sel');
+    const w=$(`.shop[data-c="${q.ans}"]`);if(w)w.classList.add('right');
+    finish(ok);const sav=c2(Math.abs(q.a.fin-q.b.fin));
+    const hasNep=q.a.t==='nep'||q.b.t==='nep';
+    if(ok){award(10,sav);if(hasNep)badge('nep')}
+    const tt=ok?(q.ans==='='?'Goed gezien, ze zijn even duur!':`Goed! Winkel ${q.ans} is ${eur(sav)} goedkoper.`):(q.ans==='='?'Helaas, ze zijn precies even duur.':`Helaas, winkel ${q.ans} is goedkoper.`);
+    feedback(ok,tt,exO(q.a,'Winkel A')+'<br>'+exO(q.b,'Winkel B'));
+  }else if(game.id===3&&game.step===0){
+    game.step=1;const ok=+c===q.best;game.res3=ok;b.classList.add('sel');$(`.shop[data-c="${q.best}"]`).classList.add('right');
+    $('#stage').querySelectorAll('.shop').forEach(s=>s.disabled=true);
+    if(ok)award(5,c2(Math.max(...q.ds.map(d=>d.c))-q.m));
+    $('#step2').innerHTML=`<p style="margin:16px 0 0;font-weight:600">${ok?'Goede keus!':`Jammer, winkel ${'ABC'[q.best]} (${q.ds[q.best].l}) is het voordeligst.`} Hoeveel betaal je in totaal bij winkel ${'ABC'[q.best]}?</p><form class="answer" id="f"><label for="ans">Totaal: €</label><input id="ans" inputmode="decimal" autocomplete="off"><button class="btn">Check</button></form>`;
+    $('#ans').focus();
+  }
+});
+
+function endRound(){
+  const g=game.res.filter(x=>x).length,bid='b'+game.id,got=g>=5;
+  if(got)badge(bid);if(!st.done.includes(game.id))st.done.push(game.id);
+  const nb=BADGES.find(b=>b.id===bid).n;
+  $('#stage').innerHTML=`<div class="qcard done-card"><h2>${g>=5?'Top gedaan!':g>=3?'Goed bezig!':'Blijf oefenen!'}</h2><p>Je had er</p><div class="big">${g} / 6</div><p>goed.</p><p>${got?`Je verdiende de badge <b>${nb}</b>!`:`Haal 5 of 6 goed voor de badge <b>${nb}</b>.`}</p>
+  <div class="row"><button class="ghost" id="again">Nog een keer</button><button class="btn" id="nextR">${game.id<3?'Naar ronde '+(game.id+1):'Naar de eindbaas'}</button></div></div>`;
+  const id=game.id;$('#again').onclick=()=>start(id);$('#nextR').onclick=()=>start(id+1);dots();
+}
+
+/* ---------- Uitleg ---------- */
+const EX=[{n:'De hoodie',p:60,k:25},{n:'De pet',p:35,k:20}];
+const grid=k=>`<div class="grid100" role="img" aria-label="${k} van de 100 hokjes zijn rood">${Array.from({length:100},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>`;
+function uitleg(){const pq=[];while(pq.length<3){const k=pick([5,10,15,20,25,30,40,60]),p=r(12,90);if(!pq.some(x=>x.k===k))pq.push({k,p,pr:pick(P)})}
+  game={id:0,page:0,sub:0,g:25,h:0,tries:0,solved:false,pq};renderU()}
+const UP=8;
+function udots(){$('#dots').innerHTML=Array.from({length:UP},(_,k)=>`<span class="dot${k<game.page?' ok':''}${k===game.page?' cur':''}"></span>`).join('')}
+function exStep(e,sub){const a=eur(e.p),one=eur(e.p/100),kk=eur(e.p*e.k/100);
+  return [`<b>Stap 1:</b> zet 100% en de prijs in de tabel. 100% = ${a}.`,
+  `<b>Stap 2:</b> reken uit wat 1% is. Deel door 100: ${a} : 100 = ${one}. De komma schuift 2 plaatsen naar links.`,
+  `<b>Stap 3:</b> reken uit wat ${e.k}% is. Doe × ${e.k}: ${e.k} × ${one} = ${kk}.`,
+  `<b>Klaar!</b> De korting is ${kk}. Je betaalt ${a} − ${kk} = ${eur(e.p-e.p*e.k/100)}.`].slice(0,sub+1).map(t=>`<li>${t}</li>`).join('')}
+function renderU(){udots();const pg=game.page;let h='';const nx=(t='Volgende')=>`<div class="row" style="justify-content:flex-start"><button class="btn" id="unx">${t} →</button></div>`;
+  if(pg===0){h=`<div class="qcard ulayout"><div class="utext"><h2 style="font-size:clamp(24px,3.4vw,30px);margin-bottom:12px">Wat betekent procent?</h2><p><b>Procent</b> betekent <b>van de honderd</b>. Het teken is %.</p><p>100% is alles: het hele bedrag.</p><p id="gtxt">${game.g}% betekent ${game.g} van de 100. Bij ${game.g}% korting krijg je van elke € 100 dus € ${game.g} korting.</p><p>Klik op een percentage en kijk hoeveel hokjes rood worden.</p><div class="chips">${[1,10,25,50,75,100].map(k=>`<button class="ghost${k===game.g?' on':''}" data-g="${k}">${k}%</button>`).join('')}</div>${nx()}</div>${grid(game.g)}</div>`}
+  else if(pg===1||pg===2){const e=EX[pg-1],sub=game.sub;
+    h=`<div class="qcard"><div class="utext"><h2 style="font-size:clamp(24px,3.4vw,30px);margin-bottom:12px">Voorbeeld ${pg}: de verhoudingstabel</h2><p>${e.n} kost <span class="ptag">${eur(e.p)}</span>. Je krijgt <b style="color:var(--red2)">${e.k}% korting</b>. Hoeveel korting is dat?</p><p>Met een verhoudingstabel reken je eerst van <b>100%</b> naar <b>1%</b> en dan naar <b>${e.k}%</b>.</p></div>
+    ${vt(e.p,e.k,Math.min(sub+1,3),false,Math.min(sub,2))}<ol class="steps">${exStep(e,sub)}</ol>
+    ${sub<3?`<div class="row" style="justify-content:flex-start"><button class="btn" id="ustep">Volgende stap</button></div>`:nx()}</div>`}
+  else if(pg===3){h=`<div class="qcard utext"><h2 style="font-size:clamp(24px,3.4vw,30px);margin-bottom:12px">Altijd dezelfde stappen</h2><p>Met de verhoudingstabel kun je <b>elk</b> percentage uitrekenen, ook 15% of 35%.</p>
+    <div class="facts"><div class="fact"><b>100%</b>het hele bedrag</div><div class="fact"><b>: 100</b>dan weet je 1%</div><div class="fact"><b>× het %</b>dan weet je de korting</div><div class="fact"><b>prijs − korting</b>dan weet je wat je betaalt</div></div>
+    <p>Handig om te weten: 50% is de helft, 25% is een kwart en 10% is de prijs gedeeld door 10. Zo kun je je antwoord controleren.</p><p>Nu ga jij oefenen. Vul de tabel in en reken uit wat je betaalt. Een goed antwoord in één keer is 5 punten.</p>${nx('Oefenen')}</div>`}
+  else if(pg<7){const q=game.pq[pg-4];
+    h=`<div class="qcard"><div class="qhead"><div class="icon">${svg(q.pr.i)}</div><div class="qtext">Oefening ${pg-3} van 3<br>${q.pr.n} kost <span class="ptag">${eur(q.p)}</span>. Je krijgt <b style="color:var(--red2)">${q.k}% korting</b>.<br>Vul de tabel in en reken uit wat je betaalt.</div></div>
+    <form id="uf">${vt(q.p,q.k,1,true)}<div class="answer" style="margin-top:8px"><label for="vpay">Je betaalt: €</label><input id="vpay" inputmode="decimal" autocomplete="off"><button class="btn">Controleer</button></div></form>
+    <div class="hintrow"><button class="ghost" id="uhint" type="button">Hint vragen (kost 2 punten, nog 2)</button><div id="uhintTxt"></div></div><div class="fb" id="ufb"></div></div>`}
+  else{if(!st.done.includes(0)){st.done.push(0);hud()}
+    h=`<div class="qcard done-card"><h2>Je kent de verhoudingstabel!</h2><p>Gebruik hem in het spel: in ronde 1 staat hij als kladblok klaar.</p><div class="row"><button class="ghost" id="uagain">Uitleg opnieuw</button><button class="btn" id="to1">Naar ronde 1</button></div></div>`}
+  $('#stage').innerHTML=h;const f=$('#vt1');if(f)f.focus()}
+function checkU(){const q=game.pq[game.page-4],a1=c2(q.p/100),a2=c2(q.p*q.k/100);
+  let all=true;[['vt1',a1],['vt2',a2],['vpay',c2(q.p-a2)]].forEach(([id,a])=>{const el=$('#'+id),ok=same(num(el.value),a);el.classList.toggle('good',ok);el.classList.toggle('wrong',!ok);if(!ok)all=false});
+  const fb=$('#ufb');fb.className='fb on '+(all?'ok':'bad');const more=`<button class="btn next" id="unx">${game.page<6?'Volgende oefening':'Klaar'} →</button>`;
+  const lock=()=>{game.solved=true;$('#stage').querySelectorAll('#uf input,#uf button,#uhint').forEach(e=>e.disabled=true)};
+  if(all){lock();award(game.tries?3:5);fb.innerHTML=`<b>${game.tries?'Goed, in twee keer!':'Helemaal goed!'}</b><div class="fbb"><p>1% is ${eur(a1)}, ${q.k}% is ${eur(a2)}. Je betaalt ${eur(q.p-a2)}.</p></div>${more}`}
+  else if(++game.tries<2){fb.innerHTML=`<b>Nog niet alles klopt</b><div class="fbb"><p>De rode vakjes zijn nog niet goed. Probeer het nog een keer${game.h<2?' of vraag een hint':''}.</p></div>`}
+  else{lock();fb.innerHTML=`<b>Zo moest het</b><div class="fbb">${vt(q.p,q.k)}<p>100% = ${eur(q.p)}. Deel door 100: 1% = ${eur(a1)}. Doe × ${q.k}: ${q.k}% = ${eur(a2)}. Je betaalt ${eur(q.p)} − ${eur(a2)} = ${eur(q.p-a2)}.</p></div>${more}`}
+  if(fb.querySelector('#unx'))fb.querySelector('#unx').focus()}
+$('#stage').addEventListener('click',e=>{if(game?.id!==0)return;
+  const g=e.target.closest('[data-g]');if(g){game.g=+g.dataset.g;renderU();return}
+  if(e.target.closest('#ustep')){game.sub++;renderU();$('#ustep,#unx')?.focus();return}
+  if(e.target.closest('#unx')){game.page++;game.sub=0;game.h=0;game.tries=0;game.solved=false;renderU();window.scrollTo({top:0});return}
+  if(e.target.closest('#uhint')){if(game.h>=2)return;const q=game.pq[game.page-4];const L=[`100% = ${eur(q.p)}. Deel door 100 om 1% te vinden: de komma schuift 2 plaatsen naar links.`,`1% = ${eur(q.p/100)}. Doe × ${q.k}, dan heb je de korting. Haal die van ${eur(q.p)} af.`];
+    award(-2);$('#uhintTxt').insertAdjacentHTML('beforeend',`<p class="hint"><b>Hint ${game.h+1} (−2 punten):</b> ${L[game.h]}</p>`);game.h++;const b=$('#uhint');b.textContent=game.h<2?`Hint vragen (kost 2 punten, nog ${2-game.h})`:'Geen hints meer';if(game.h>=2)b.disabled=true;return}
+  if(e.target.closest('#uagain'))return uitleg();
+  if(e.target.closest('#to1'))return start(1);
+});
+$('#stage').addEventListener('submit',e=>{if(game?.id!==0||e.target.id!=='uf')return;e.preventDefault();if(!game.solved)checkU()});
+/* kladblok in ronde 1: goed vakje wordt groen */
+$('#stage').addEventListener('input',e=>{if(game?.id!==1||!/^vt[12]$/.test(e.target.id))return;const q=game.qs[game.i],a=e.target.id==='vt1'?c2(q.p/100):q.d;e.target.classList.toggle('good',same(num(e.target.value),a))});
+
+/* ---------- Eindbaas ---------- */
+let B=null;
+function boss(){
+  let items;const mk=(pr,w)=>({...pr,o:offer(pr),w,inC:false,tries:0});
+  for(let t=0;t<800;t++){const ps=shuffle(P);let ex;do{ex=mk(pick(EXP),true)}while(ex.o.fin<=55);
+    const wish=ps.slice(0,5).map(pr=>mk(pr,true)),rest=shuffle([...ps.slice(5),...FILL]).slice(0,6).map(pr=>mk(pr,false));
+    const wf=wish.map(x=>x.o.fin).sort((a,b)=>a-b),ws=wf.reduce((a,b)=>a+b,0);
+    if(wf[4]<=50&&ws>60&&wf[0]+wf[1]+wf[2]<=45&&rest.some(x=>x.o.fin<8)){items=shuffle([...wish,ex,...rest]);break}}
+  items.forEach((x,k)=>x.k=k);
+  B={items,budget:50,open:null};game={id:4};renderBoss();
+}
+const spent=()=>c2(B.items.filter(x=>x.inC).reduce((s,x)=>s+x.o.fin,0));
+function renderBoss(){
+  const left=c2(B.budget-spent());const wl=B.items.filter(x=>x.w);
+  $('#stage').innerHTML=`<div class="wish"><b>Jouw verlanglijst:</b> ${wl.map(x=>x.n).join(', ')}.<br>Je hebt een cadeaukaart van <b>€ 50,00</b>. Alles kopen lukt niet: kies slim! Je mag ook andere spullen uit de winkel kiezen. Probeer je cadeaukaart <b>zo goed mogelijk op te maken</b>.<br>Klik op een product en reken uit wat je betaalt. Klopt je antwoord, dan gaat het in je mandje. Een hint kost 2 punten.<br><b>Bonus bij afrekenen:</b> 10 punten per ding van je verlanglijst. Minder dan € 2 over: +30. Minder dan € 5 over: +20. Minder dan € 10 over: +10.</div>
+  <div class="boss"><div class="items">${B.items.map(x=>`<div class="item${x.w?' w':''}${x.inC?' in':''}">${x.w?'<span class="wtag">Verlanglijst</span>':''}<div class="icon">${svg(x.i)}</div><h3>${x.n}</h3><span>Normaal <span class="old">${eur(x.o.base)}</span></span><span class="deal">${x.o.label}</span>
+   ${x.inC?'<span style="font-weight:600;color:var(--ok)">In je mandje</span>':`<button class="btn" data-add="${x.k}">In mandje</button>`}
+   <form class="ask${B.open===x.k?' on':''}" data-f="${x.k}"><label for="a${x.k}">Ik betaal €</label><input id="a${x.k}" inputmode="decimal" autocomplete="off"><button class="btn">Check</button><button class="ghost hb" type="button" data-hint="${x.k}"${(x.h||0)>=2?' disabled':''}>${(x.h||0)>=2?'Geen hints meer':`Hint (kost 2 punten, nog ${2-(x.h||0)})`}</button><div id="h${x.k}" style="flex-basis:100%">${(x.hs||[]).map((t,j)=>`<p class="hint"><b>Hint ${j+1} (−2 punten):</b> ${t}</p>`).join('')}</div><p class="msg" id="m${x.k}"></p></form></div>`).join('')}</div>
+  <aside class="cart"><h3>Mandje</h3><ul>${B.items.filter(x=>x.inC).map(x=>`<li><span>${x.n}</span><span>${eur(x.o.fin)} <button class="ghost" data-rm="${x.k}" aria-label="${x.n} terugleggen">×</button></span></li>`).join('')||'<li><span style="color:var(--mute)">Nog leeg</span></li>'}</ul>
+   <div class="cline"><span>Totaal</span><span>${eur(spent())}</span></div><div class="cline"><span>Nog over</span><span>${eur(left)}</span></div>
+   <div class="budget"><div style="width:${spent()/B.budget*100}%"></div></div><button class="btn" id="pay" style="width:100%">Afrekenen</button></aside></div>`;
+  if(B.open!==null){const i=$('#a'+B.open);if(i)i.focus()}
+}
+$('#stage').addEventListener('click',e=>{
+  if(!B||game?.id!==4)return;
+  const a=e.target.closest('[data-add]');if(a){B.open=+a.dataset.add;renderBoss();return}
+  const rm=e.target.closest('[data-rm]');if(rm){const x=B.items[+rm.dataset.rm];x.inC=false;award(0,-(x.o.base-x.o.fin));renderBoss();return}
+  const hb=e.target.closest('[data-hint]');if(hb){const x=B.items[+hb.dataset.hint];x.h=x.h||0;x.hs=x.hs||[];if(x.h>=2)return;const o=x.o;
+    const L=o.t==='pct'?[`Verhoudingstabel: 100% = ${eur(o.base)}. Deel door 100: wat is 1%?`,`1% = ${eur(o.base/100)}. Doe × ${o.k} voor de korting en haal die van ${eur(o.base)} af.`]:o.t==='eur'?['Haal de korting van de normale prijs af.',`Reken: ${eur(o.base)} − ${eur(o.d)}.`]:['Bij "nu voor" staat de prijs die je betaalt er al.',`Kijk naar het bedrag achter "Nu voor".`];
+    x.hs.push(L[x.h++]);award(-2);const v=$('#a'+x.k).value;renderBoss();$('#a'+x.k).value=v;return}
+  if(e.target.closest('#pay'))receipt();
+});
+$('#stage').addEventListener('submit',e=>{
+  const f=e.target.closest('[data-f]');if(!f||game?.id!==4)return;e.preventDefault();
+  const x=B.items[+f.dataset.f],v=num($('#a'+x.k).value),m=$('#m'+x.k);
+  if(isNaN(v)){m.textContent='Typ een bedrag.';return}
+  const left=c2(B.budget-spent());
+  if(same(v,x.o.fin)){
+    if(x.o.fin>B.budget){m.innerHTML=`<b>Goed gerekend</b>, maar dit is te duur. Het kost meer dan je hele cadeaukaart van ${eur(B.budget)}. Dit kun je niet kopen.`;return}
+    if(x.o.fin>left+.001){m.innerHTML=`<b>Goed gerekend</b>, maar dit is te duur. Je hebt nog maar ${eur(left)}. Leg iets terug of kies iets anders.`;return}
+    x.inC=true;B.open=null;award(x.tries?5:10,x.o.base-x.o.fin);renderBoss();
+  }else if(++x.tries<2){m.innerHTML='Nog niet goed. Probeer opnieuw'+((x.h||0)<2?' of vraag een hint.':'.');$('#a'+x.k).select()}
+  else{m.innerHTML=`Het is ${eur(x.o.fin)}. ${x.o.t==='pct'?vt(x.o.base,x.o.k):''}${exO(x.o,'Zo reken je het')} Typ het bedrag over om het in je mandje te doen.`;$('#a'+x.k).select()}
+});
+function receipt(){
+  const c=B.items.filter(x=>x.inC),w=c.filter(x=>x.w).length,left=c2(B.budget-spent()),sav=c2(c.reduce((s,x)=>s+x.o.base-x.o.fin,0));
+  const nw=B.items.filter(x=>x.w).length,lb=c.length?(left<2?30:left<5?20:left<10?10:0):0;award(w*10+lb);const bb=w>=3&&left<5;if(bb)badge('b4');if(!st.done.includes(4))st.done.push(4);
+  $('#stage').innerHTML=`<div class="qcard done-card"><h2>${bb?'Budgetbaas!':'Afgerekend!'}</h2><p>${w} van de ${nw} dingen van je verlanglijst gekocht: +${w*10} punten.</p><p>${lb?`Je hebt nog maar ${eur(left)} over: +${lb} bonuspunten!`:`Je hebt nog ${eur(left)} over. Probeer de volgende keer je kaart beter op te maken.`}</p>${bb?'':'<p>Badge Budgetbaas: koop 3 dingen van je verlanglijst en houd minder dan € 5 over.</p>'}
+  <div class="receipt"><b>KASSABON</b><ul>${c.map(x=>`<li><span>${x.n}</span><span>${eur(x.o.fin)}</span></li>`).join('')||'<li>Niets gekocht</li>'}</ul><hr><ul><li><b>Totaal</b><b>${eur(spent())}</b></li><li><span>Cadeaubon</span><span>${eur(50)}</span></li><li><span>Over</span><span>${eur(left)}</span></li><li><span>Bespaard met korting</span><span>${eur(sav)}</span></li></ul></div>
+  <div class="row"><button class="ghost" id="again">Opnieuw shoppen</button><button class="btn" id="home">Naar het menu</button></div></div>`;
+  $('#again').onclick=()=>start(4);$('#home').onclick=()=>{B=null;game=null;menu()};B=null;
+}
+
+$('#rounds').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)start(+b.dataset.r)});
+$('#toMenu').addEventListener('click',()=>{game=null;B=null;menu()});
+
+window.claude?.hot?.snapshot?.(()=>st);
+const load=d=>{if(d&&typeof d.pts==='number')st={pts:d.pts,saved:d.saved||0,badges:d.badges||[],done:d.done||[]}};
+const boot=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(s){keep=true;load(s)}else load(d);$('#keep').checked=keep;menu()};
+$('#keep').addEventListener('change',e=>{keep=e.target.checked;store();$('#keepMsg').textContent=keep?'Je voortgang wordt bewaard op dit apparaat.':'Je voortgang wordt niet meer bewaard.'});
+$('#reset').addEventListener('click',()=>{const p=$('#resetAsk');p.hidden=!p.hidden});
+$('#resetNo').addEventListener('click',()=>{$('#resetAsk').hidden=true});
+$('#resetYes').addEventListener('click',()=>{st={pts:0,saved:0,badges:[],done:[]};$('#resetAsk').hidden=true;$('#keepMsg').textContent='Alles staat weer op nul.';menu()});
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
