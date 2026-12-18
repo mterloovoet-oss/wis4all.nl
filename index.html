@@ -65,6 +65,49 @@ header nav a.brabant-water-drop img{display:block;width:21px;height:26px;object-
 header nav a.brabant-water-drop:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .lesson-wide{grid-column:1/-1;border-top:5px solid var(--violet)}
 </style>
+<style id="seizoen-stijl">
+/* ===== Seizoensmodus (kerst t/m 26 dec, nieuwjaar 27 dec t/m 10 jan) ===== */
+html[data-season=kerst]{--violet:#a3214a;--g2:#c9862b;--g3:#1f7a52;--pink:#ffb3c4;--lime:#f6cf73;--mint:#8fe0b8;--blue:#f3dcae}
+html[data-season=kerst]:not([data-theme=dark]){--bg:#fff7f1}
+html[data-season=nieuwjaar]{--violet:#3d4fd6;--g2:#c98a1b;--g3:#e0409f;--lime:#ffd76a;--pink:#ffb0e0;--blue:#b9c4ff}
+html[data-season=nieuwjaar]:not([data-theme=dark]){--bg:#f7f7ff}
+html[data-season] .button:not(.secondary){box-shadow:0 4px 0 #a9852f}
+.sx{position:relative;margin-top:22px;border-radius:36px;overflow:hidden;color:#fff8ef;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px;padding:clamp(26px,5vw,60px);min-height:480px;isolation:isolate;border:1px solid #ffffff22;box-shadow:0 24px 60px #2a0b1a40}
+.sx[hidden]{display:none!important}
+.sx-kerst{background:radial-gradient(ellipse at 85% 20%,#f6cf7340,transparent 45%),radial-gradient(ellipse at 10% 110%,#1f7a5299,transparent 55%),linear-gradient(140deg,#5a1027,#8c1d3f 55%,#6b1530)}
+.sx-nieuwjaar{background:radial-gradient(ellipse at 80% 30%,#5b6cff55,transparent 50%),radial-gradient(ellipse at 0 100%,#e0409f44,transparent 55%),linear-gradient(150deg,#0d1030,#1b1f5c 60%,#141640)}
+.sx canvas.sx-fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.sx .sx-badge{display:inline-flex;gap:.5rem;align-items:center;padding:.3rem .9rem;margin-bottom:1.1rem;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff33;font-weight:800;font-size:.88rem;color:#ffe7b0}
+.sx h1{font-size:clamp(2.8rem,7vw,6rem);line-height:.95;letter-spacing:-.07em;font-weight:950;color:#fff}
+.sx h1 em{font-style:normal;background:linear-gradient(100deg,#ffe29a,#f2b54a 60%,#fff1c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sx p.sx-wens{margin:1.1rem 0 0;font-size:1.12rem;max-width:44ch;color:#f6e7ea}
+.sx-count{display:flex;gap:10px;flex-wrap:wrap;margin:1.5rem 0 0}
+.sx-count div{min-width:78px;padding:.55rem .4rem .5rem;border-radius:16px;border:1px solid #ffffff40;background:#ffffff12;text-align:center;font-size:.82rem;font-weight:700;color:#f3dfe4}
+.sx-count b{display:block;font-size:2.1rem;line-height:1.05;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.sx-count-label{margin-top:1.3rem;font-weight:800;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:#ffd98a}
+.sx .actions{margin-top:1.6rem}
+.sx .button.secondary{background:#ffffff14;color:#fff;border-color:#ffffff40}
+.sx-art{position:relative;display:grid;place-items:center;min-height:330px}
+/* Pascal-kerstboom */
+.pascal{display:grid;gap:6px;justify-items:center;font-weight:900}
+.pascal .rij{display:flex;gap:6px}
+.pascal span{display:grid;place-items:center;width:clamp(30px,4.2vw,42px);aspect-ratio:1;border-radius:30%;background:#1f7a52;color:#d9f5e6;font-size:clamp(.8rem,1.5vw,1.05rem);box-shadow:0 4px 0 #0f4b31;animation:twinkle 3.2s ease-in-out infinite}
+.pascal span.odd{background:linear-gradient(145deg,#ffe29a,#f2b54a);color:#5a1027;box-shadow:0 4px 0 #a8741c,0 0 18px #ffd27a88}
+.pascal .ster{font-size:clamp(2.2rem,4.5vw,3.2rem);color:#ffd76a;text-shadow:0 0 22px #ffd76a;line-height:1;animation:bob 4s ease-in-out infinite;--r:0deg}
+.pascal .stam{width:46px;height:26px;border-radius:6px;background:#7a4a2a;box-shadow:0 4px 0 #4d2c17;margin-top:2px}
+.pascal-uitleg{margin-top:14px;font-size:.92rem;font-weight:700;color:#ffe7b0;text-align:center;max-width:32ch}
+@keyframes twinkle{50%{filter:brightness(1.18)}}
+/* Jaartal-tegels */
+.jaar{display:flex;gap:clamp(8px,1.4vw,14px)}
+.jaar span{display:grid;place-items:center;width:clamp(62px,8.5vw,96px);aspect-ratio:.82;border-radius:24%;font-size:clamp(2.8rem,6vw,4.4rem);font-weight:950;color:#151829;box-shadow:0 10px 0 #0006,0 0 30px #ffd76a44;transform:rotate(var(--r));animation:bob 5s ease-in-out infinite}
+.jaar span:nth-child(1){--r:-8deg;background:var(--lime)}.jaar span:nth-child(2){--r:6deg;background:#b9c4ff;animation-delay:-1.1s}.jaar span:nth-child(3){--r:-5deg;background:#ffb0e0;animation-delay:-2.2s}.jaar span:nth-child(4){--r:9deg;background:#8ff0cc;animation-delay:-3.3s}
+.jaar-feit{margin-top:22px;padding:.6rem 1rem;border-radius:14px;background:#ffffff14;border:1px solid #ffffff30;font-weight:750;color:#ffe9b8;text-align:center;max-width:34ch}
+/* Sneeuw over hele pagina */
+#sneeuw{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:5}
+@media(max-width:720px){.sx{grid-template-columns:1fr;min-height:0}.sx-art{min-height:260px}.sx-count{gap:6px;flex-wrap:nowrap}.sx-count div{min-width:0;flex:1;font-size:.72rem}.sx-count b{font-size:1.6rem}}
+@media(prefers-reduced-motion:reduce){#sneeuw,.sx canvas.sx-fx{display:none}}
+</style>
+
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
 </head>
 <body>
@@ -74,6 +117,41 @@ header nav a.brabant-water-drop:focus-visible{outline:2px solid currentColor;out
   <div><span class="badge">✨ Gratis · Nederlands · Voor iedereen</span><h1>Online lessen, cursussen en <em>oefeningen</em></h1><p>Leer wiskunde stap voor stap. Bekijk uitgewerkte voorbeelden en oefen op je eigen niveau.</p><div class="actions"><a class="button" href="#onderwerpen">Bekijk de lessen</a><a class="button secondary" href="#oefenen">Start met oefenen</a></div><div class="stats"><span><b>4</b> onderwerpen</span><span><b>3</b> spellen</span><span><b>∞</b> opgaven</span></div></div>
   <div class="art" aria-hidden="true"><div class="orbit"></div><div class="tile inf">∞</div><div class="tile pi">π</div><div class="tile percent">%</div><div class="tile root">√</div><div class="tile plus">+</div></div>
 </div>
+<!-- Seizoensblokken: tonen zich automatisch op datum (zie script onderaan) -->
+<section class="sx sx-kerst" id="sx-kerst" hidden aria-labelledby="sx-kerst-titel">
+  <canvas class="sx-fx" aria-hidden="true"></canvas>
+  <div>
+    <span class="sx-badge">🎄 Wis4All wenst iedereen fijne feestdagen</span>
+    <h1 id="sx-kerst-titel">Fijne <em>kerstdagen!</em></h1>
+    <p class="sx-wens">Bedankt voor al het rekenen, puzzelen en oefenen dit jaar. Geniet van de vakantie: van warme chocolademelk, gezelligheid en misschien een sommetje tussendoor.</p>
+    <div class="sx-count-label" id="sx-kerst-label">Nog even tot eerste kerstdag</div>
+    <div class="sx-count" id="sx-kerst-count" role="timer" aria-label="Tijd tot eerste kerstdag"><div><b data-u="d">00</b>dagen</div><div><b data-u="h">00</b>uren</div><div><b data-u="m">00</b>minuten</div><div><b data-u="s">00</b>seconden</div></div>
+    <div class="actions"><a class="button" href="#onderwerpen">Bekijk de lessen</a><a class="button secondary" href="#spelen">Speel een spel</a></div>
+  </div>
+  <div class="sx-art">
+    <div>
+      <div class="pascal" id="pascal" aria-label="Kerstboom gemaakt van de driehoek van Pascal"></div>
+      <p class="pascal-uitleg">De kerstboom van Pascal: elk getal is de som van de twee getallen erboven. De oneven getallen branden als lampjes!</p>
+    </div>
+  </div>
+</section>
+<section class="sx sx-nieuwjaar" id="sx-nieuwjaar" hidden aria-labelledby="sx-nj-titel">
+  <canvas class="sx-fx" aria-hidden="true"></canvas>
+  <div>
+    <span class="sx-badge" id="sx-nj-badge">🎆 Wis4All wenst iedereen een gelukkig nieuwjaar</span>
+    <h1 id="sx-nj-titel">Gelukkig <em class="sx-jaar-txt">2027!</em></h1>
+    <p class="sx-wens">Op een nieuw jaar vol slimme sommen, mooie grafieken en eindeloos oefenen. Veel succes en plezier op school!</p>
+    <div class="sx-count-label" id="sx-nj-label">Nog even tot middernacht</div>
+    <div class="sx-count" id="sx-nj-count" role="timer" aria-label="Tijd tot het nieuwe jaar"><div><b data-u="d">00</b>dagen</div><div><b data-u="h">00</b>uren</div><div><b data-u="m">00</b>minuten</div><div><b data-u="s">00</b>seconden</div></div>
+    <div class="actions"><a class="button" href="#onderwerpen">Start het jaar met een les</a><a class="button secondary" href="#oefenen">Oefen meteen</a></div>
+  </div>
+  <div class="sx-art">
+    <div style="display:grid;justify-items:center">
+      <div class="jaar" id="sx-jaar" aria-hidden="true"></div>
+      <p class="jaar-feit" id="sx-jaar-feit"></p>
+    </div>
+  </div>
+</section>
 <div class="ticker" aria-hidden="true"><div><span>π</span><span>+</span><span>√</span><span>%</span><span>×</span><span>−</span><span>÷</span><span>=</span><span>x²</span><span>∞</span><span>π</span><span>+</span><span>√</span><span>%</span><span>×</span><span>−</span><span>÷</span><span>=</span><span>x²</span><span>∞</span><span>π</span><span>+</span><span>√</span><span>%</span><span>×</span><span>−</span><span>÷</span><span>=</span><span>x²</span><span>∞</span><span>π</span><span>+</span><span>√</span><span>%</span><span>×</span><span>−</span><span>÷</span><span>=</span><span>x²</span><span>∞</span></div></div>
 <section id="hoe" aria-labelledby="how-heading"><span class="kicker">Zo begin je</span><br><h2 id="how-heading">Hoe werkt het?</h2>
 <div class="grid three">
@@ -296,6 +374,131 @@ let savedTheme = null, savedPalette = null;
 try { savedTheme = localStorage.getItem("w4a-theme"); savedPalette = localStorage.getItem("w4a-palette"); } catch(e) {}
 setTheme(savedTheme==="dark" ? "dark" : "light");
 setPalette(["violet","ocean","sunset"].includes(savedPalette) ? savedPalette : "violet");
+</script>
+<script>
+/* ===== Seizoensmodus wis4all.nl =====
+   Kerst:     1 december t/m 26 december
+   Nieuwjaar: 27 december t/m 10 januari
+   Testen kan met ?seizoen=kerst, ?seizoen=nieuwjaar of ?seizoen=geen */
+(function(){
+ "use strict";
+ const nu = new Date(), m = nu.getMonth(), d = nu.getDate();
+ let seizoen = "";
+ if (m === 11 && d <= 26) seizoen = "kerst";
+ else if ((m === 11 && d >= 27) || (m === 0 && d <= 10)) seizoen = "nieuwjaar";
+ try { const q = new URLSearchParams(location.search).get("seizoen"); if (["kerst","nieuwjaar","geen"].includes(q)) seizoen = q === "geen" ? "" : q; } catch(e) {}
+ if (!seizoen) return;
+
+ const root = document.documentElement;
+ root.dataset.season = seizoen;
+ const hero = document.querySelector(".hero");
+ if (hero) hero.hidden = true;
+ const blok = document.getElementById(seizoen === "kerst" ? "sx-kerst" : "sx-nieuwjaar");
+ blok.hidden = false;
+ const rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const twee = n => String(n).padStart(2, "0");
+
+ // Aftellen
+ function aftellen(doos, doel, label, klaar) {
+  const vakjes = {}; for (const b of doos.querySelectorAll("b")) vakjes[b.dataset.u] = b;
+  function tik() {
+   let s = Math.floor((doel - new Date()) / 1000);
+   if (s <= 0) { doos.hidden = true; label.textContent = klaar; return; }
+   vakjes.d.textContent = twee(Math.floor(s / 86400)); s %= 86400;
+   vakjes.h.textContent = twee(Math.floor(s / 3600)); s %= 3600;
+   vakjes.m.textContent = twee(Math.floor(s / 60));
+   vakjes.s.textContent = twee(s % 60);
+   setTimeout(tik, 1000);
+  }
+  tik();
+ }
+
+ // Ticker met seizoenssymbolen
+ const ticker = document.querySelectorAll(".ticker span");
+ const sym = seizoen === "kerst" ? ["❄","π","★","√","🎄","+","🎁","x²","✦","∞"] : ["🎆","2","0","2","7","✨","π","+","🥂","∞"];
+ if (seizoen === "nieuwjaar") { const j = String(nu.getMonth() === 11 ? nu.getFullYear() + 1 : nu.getFullYear()); sym.splice(1, 4, ...j.split("")); }
+ ticker.forEach((s, i) => s.textContent = sym[i % sym.length]);
+
+ if (seizoen === "kerst") {
+  // Pascal-kerstboom
+  const boom = document.getElementById("pascal");
+  boom.insertAdjacentHTML("beforeend", '<div class="ster">★</div>');
+  let rij = [1];
+  for (let r = 0; r < 7; r++) {
+   const div = document.createElement("div"); div.className = "rij";
+   rij.forEach((g, i) => { const s = document.createElement("span"); s.textContent = g; if (g % 2) s.className = "odd"; s.style.animationDelay = (-(r * 0.4 + i * 0.3)) + "s"; div.append(s); });
+   boom.append(div);
+   rij = [1, ...rij.slice(1).map((g, i) => g + rij[i]), 1];
+  }
+  boom.insertAdjacentHTML("beforeend", '<div class="stam"></div>');
+  const jaar = nu.getFullYear();
+  aftellen(document.getElementById("sx-kerst-count"), new Date(jaar, 11, 25), document.getElementById("sx-kerst-label"), "🎄 Vrolijk kerstfeest!");
+  if (!rustig) sneeuw();
+ } else {
+  const jaar = nu.getMonth() === 11 ? nu.getFullYear() + 1 : nu.getFullYear();
+  document.querySelector(".sx-jaar-txt").textContent = jaar + "!";
+  document.getElementById("sx-nj-badge").textContent = "🎆 Wis4All wenst iedereen een gelukkig " + jaar;
+  document.getElementById("sx-jaar").innerHTML = String(jaar).split("").map(c => "<span>" + c + "</span>").join("");
+  // Wiskundig feitje over het jaartal
+  const fact = []; let n = jaar;
+  for (let p = 2; p * p <= n; p++) while (n % p === 0) { fact.push(p); n /= p; }
+  if (n > 1) fact.push(n);
+  document.getElementById("sx-jaar-feit").textContent = fact.length === 1
+   ? "Wist je dat? " + jaar + " is een priemgetal: alleen deelbaar door 1 en " + jaar + " zelf."
+   : "Wist je dat? " + jaar + " = " + fact.join(" × ") + ".";
+  aftellen(document.getElementById("sx-nj-count"), new Date(jaar, 0, 1), document.getElementById("sx-nj-label"), "🥂 Gelukkig nieuwjaar! Op een mooi " + jaar + ".");
+  if (!rustig) vuurwerk(blok.querySelector("canvas"));
+ }
+
+ // Seizoensfeitje vooraan in de feitjes
+ try {
+  if (typeof facts !== "undefined") {
+   facts.unshift(seizoen === "kerst"
+    ? ["De kerstboom van Pascal", "Kleur in de driehoek van Pascal alle oneven getallen. Hoe meer rijen je tekent, hoe meer er een patroon van driehoekjes in driehoekjes ontstaat: de driehoek van Sierpiński."]
+    : ["Aftellen naar nul", "Om middernacht tellen we af: 10, 9, 8, … 0. Tel je alle getallen van 1 tot en met 10 op, dan krijg je 55. Een snelle truc: (10 × 11) : 2 = 55."]);
+   const fh = document.getElementById("fact-heading"), ft = document.getElementById("fact-text");
+   if (fh && ft) [fh.textContent, ft.textContent] = facts[0];
+  }
+ } catch(e) {}
+
+ function maat(c) { const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); c.width = r.width * dpr; c.height = r.height * dpr; return dpr; }
+
+ function sneeuw() {
+  const c = document.createElement("canvas"); c.id = "sneeuw"; c.setAttribute("aria-hidden", "true"); document.body.append(c);
+  const x = c.getContext("2d"); let dpr = maat(c);
+  addEventListener("resize", () => dpr = maat(c));
+  const vlok = Array.from({length: innerWidth < 720 ? 40 : 80}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.6, v: .25 + Math.random() * .6, w: Math.random() * 6.28}));
+  (function teken() {
+   x.clearRect(0, 0, c.width, c.height);
+   const donker = root.dataset.theme === "dark";
+   x.fillStyle = donker ? "#ffffffcc" : "#c9d6ea";
+   for (const f of vlok) {
+    f.y += f.v / innerHeight * 1.6; f.w += .01; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+    x.beginPath(); x.arc((f.x * innerWidth + Math.sin(f.w) * 18) * dpr, f.y * innerHeight * dpr, f.r * dpr, 0, 6.283); x.fill();
+   }
+   requestAnimationFrame(teken);
+  })();
+ }
+
+ function vuurwerk(c) {
+  const x = c.getContext("2d"); let dpr = maat(c);
+  addEventListener("resize", () => dpr = maat(c));
+  const kleuren = ["#ffd76a", "#ffb0e0", "#8ff0cc", "#b9c4ff", "#ffffff"]; let deeltjes = [], wacht = 0;
+  (function teken() {
+   x.globalCompositeOperation = "destination-out"; x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, c.width, c.height);
+   x.globalCompositeOperation = "lighter";
+   if (--wacht <= 0) {
+    wacht = 40 + Math.random() * 50;
+    const bx = c.width * (.45 + Math.random() * .5), by = c.height * (.12 + Math.random() * .4), k = kleuren[Math.floor(Math.random() * kleuren.length)];
+    for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, s = (1.2 + Math.random() * 2.2) * dpr; deeltjes.push({x: bx, y: by, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 60 + Math.random() * 25, k}); }
+   }
+   deeltjes = deeltjes.filter(p => p.l-- > 0);
+   for (const p of deeltjes) { p.x += p.vx; p.y += p.vy; p.vy += .03 * dpr; p.vx *= .985; x.globalAlpha = Math.min(1, p.l / 40); x.fillStyle = p.k; x.fillRect(p.x, p.y, 2.2 * dpr, 2.2 * dpr); }
+   x.globalAlpha = 1;
+   requestAnimationFrame(teken);
+  })();
+ }
+})();
 </script>
 </body>
 </html>
